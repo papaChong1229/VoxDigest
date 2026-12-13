@@ -44,21 +44,30 @@ Out of scope: 原始碼搬進 `src/`、程式行為改動、新測試（瀏覽�
 
 # Test Strategy
 
-- `node --test tests/*.test.mjs` → 61 passed
+- `node --test --test-timeout=30000 tests/*.test.mjs` → 55 passed
 - `.venv/Scripts/python.exe -m pytest` → 18 passed
 - 啟動冒煙：`start-qwen.mjs` 就緒、/models 列出 Qwen4、/summary 用範例回 200
 
 # Current Handoff State
 
-Verify: `node --test tests/*.test.mjs` -> # fail 0（61 tests）
+Verify: `node --test --test-timeout=30000 tests/*.test.mjs` -> # fail 0（55 tests）；`.venv/Scripts/python.exe -m pytest -rs` -> 18 passed
 
 Completed:
-- git 起點 commit 已推到 GitHub 私人 repo（main）。
-- 測試改寫、pytest、models/ 搬遷、runs 腳本納管、文件重排（分支 chore/reorganize-docs-tests）。
+- git 起點 commit 已推到 GitHub 私人 repo（main = 76c572a）。
+- 測試：Node 拆成 7 檔 55 項、Python 走 pytest 18 項；原 83 個斷言都有對應，9 個植入錯誤全被抓到。
+- models/ 搬遷：start-qwen.mjs 實際啟動、/summary 範例 4 項正確、holdout 錄音經 /transcribe 產出 67 段。
+- 文件重排、plan.md 拆成實驗紀錄與封存歷程、verify 清單與 skill。
+- Gate 4：codex + reviewer 兩路審查，findings 已修（e984b3c），codex 複審的剩餘項（.gitignore 放行範圍、詞庫生命週期合成單一測試、逾時、verify 命令）已修。
 
 Next:
-- Gate 4 review → 修 findings → 啟動冒煙測試 → 合併 main 並 push。
-- uv 下載快取刪除等使用者 /deletes 核准。
+- 等使用者同意合併 main 並 push。
+- 下一條線：瀏覽器端自動測試（B-1）。
 
 Blockers:
-- none
+- 等使用者：README 備份說明那句改寫（超出「只修連結」）是否同意；uv 下載快取刪除待 /deletes 核准。
+
+# Handoff History
+
+## 2026-12-13 round 1
+- Reconcile: 舊 Next「review → 修 findings → 冒煙 → 合併」：review 與修正、冒煙完成；合併待使用者。
+- Completed: 測試、文件、models/ 搬遷與驗證。

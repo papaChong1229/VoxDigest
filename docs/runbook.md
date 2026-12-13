@@ -80,8 +80,8 @@ rtk proxy cmd.exe /d /c "%LOCALAPPDATA%\Strata\terminal\current\bin\strata.cmd" 
 程式回歸測試，不需要 GPU 或模型，兩條可同時跑。改到哪些檔要跑哪條見 [.claude/verify.json](../.claude/verify.json)。
 
 ```powershell
-rtk proxy node --test tests/*.test.mjs
-rtk proxy .venv\Scripts\python.exe -m pytest
+rtk proxy node --test --test-timeout=30000 tests/*.test.mjs
+rtk proxy .venv\Scripts\python.exe -m pytest -rs
 ```
 
 Node 測試（`tests/*.test.mjs`，Node 內建測試框架）用本機臨時 HTTP 模型替身，不量測 AI 品質。Python 測試（`tests/test_transcribe.py`，pytest）用模擬的辨識結果檢查對齊與講者分配。pytest 裝在 `requirements-dev.txt`。

@@ -32,8 +32,8 @@
 ## 測試
 
 ```bash
-node --test tests/*.test.mjs                 # 約 2 秒
-.venv/Scripts/python.exe -m pytest -rs       # 18 項，約 4 秒（序列跑，原因見 pytest.ini；缺 FFmpeg 會略過 1 項，不算通過）
+node --test --test-timeout=30000 tests/*.test.mjs   # 55 項，約 2 秒
+.venv/Scripts/python.exe -m pytest -rs                # 18 項，約 4 秒（序列跑，原因見 pytest.ini；缺 FFmpeg 會略過 1 項，不算通過）
 ```
 
 - Node 測試要用 `tests/*.test.mjs` 列出檔案，不要傳 `tests/` 目錄：這台機器的刪檔守衛讀不到目錄參數，會整條拒絕。

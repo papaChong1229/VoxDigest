@@ -1,36 +1,20 @@
 data/
-# runs/ holds experiment evidence; only the scripts and snapshots that produced it are tracked.
+# runs/ holds experiment evidence. New scripts there are tracked; everything else stays local.
+# The before-*/ snapshots and the quality/ and lexicon/ code copies are already tracked and frozen
+# (tracked files are unaffected by these rules), so nothing new under them is picked up.
 runs/*
 !runs/README.md
 !runs/*.py
 !runs/*.mjs
 !runs/qwen4.jinja
-!runs/before-*/
-runs/before-*/*
-!runs/before-*/*.py
-!runs/before-*/*.mjs
-!runs/before-*/*.js
-!runs/before-*/*.html
-!runs/before-*/*.css
-!runs/before-*/*.md
-!runs/before-*/*.bat
-!runs/before-*/requirements.txt
 !runs/quality/
 runs/quality/*
 !runs/quality/*.py
 !runs/quality/*.mjs
-!runs/quality/*.md
-!runs/quality/*.html
-!runs/quality/*.js
-!runs/quality/*.css
 !runs/lexicon/
 runs/lexicon/*
 !runs/lexicon/*.py
 !runs/lexicon/*.mjs
-!runs/lexicon/*.js
-!runs/lexicon/*.html
-!runs/lexicon/*.md
-!runs/lexicon/requirements.txt
 output/
 models/
 .env*
@@ -53,3 +37,4 @@ __pycache__/
 *.zip
 *.safetensors
 *.bin
+/*.png

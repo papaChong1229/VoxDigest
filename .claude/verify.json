@@ -17,7 +17,7 @@
         "workspace.css",
         "tests/*.mjs"
       ],
-      "command": "\"C:/Program Files/nodejs/node.exe\" --test tests/*.test.mjs",
+      "command": "\"C:/Program Files/nodejs/node.exe\" --test --test-timeout=30000 tests/*.test.mjs",
       "targets": [
         "tests/asr-score.test.mjs",
         "tests/audio-upload.test.mjs",
@@ -27,10 +27,10 @@
         "tests/summary-server.test.mjs",
         "tests/terms.test.mjs"
       ],
-      "expect": "# fail 0 and the # tests count printed by the last run (61 on 2026-12-13)",
+      "expect": "# tests 55, # fail 0, # skipped 0",
       "seconds": 2,
       "auto": true,
-      "note": "List the files with the glob; passing the tests/ directory is refused by the local delete guard."
+      "note": "List the files with the glob; passing the tests/ directory is refused by the local delete guard. --test-timeout turns a hung test into a failure."
     },
     {
       "name": "python",
@@ -66,11 +66,12 @@
         "index.html",
         "workspace.css"
       ],
-      "command": "node start-qwen.mjs  (then the HTTP checks in .claude/skills/verify/SKILL.md)",
+      "command": "node start-qwen.mjs",
       "expect": "'VoxDigest http://127.0.0.1:8765' printed; /models lists Qwen4-35B-A3B-KLX-IQ1_S; /transcribe on the holdout MP3 streams stages and ends with a doc; /summary on /sample returns items",
       "seconds": 180,
       "auto": false,
-      "manual_reason": "Loads the 19 GB Qwen4 model and the ASR models on the GPU, holds ports 8765/18458 and reads a private recording; ask the user first."
+      "manual_reason": "Loads the 19 GB Qwen4 model and the ASR models on the GPU, holds ports 8765/18458 and reads a private recording; ask the user first.",
+      "note": "After the launcher prints the URL, run the HTTP checks in .claude/skills/verify/SKILL.md, then stop it."
     },
     {
       "name": "transcribe-cli",
