@@ -51,3 +51,4 @@ npm run test:browser                                 # 瀏覽器測試，約 15 
 
 - 2026-12-13 完成文件、測試、`runs/` 整理（[docs/archive/2026-12-13-reorganize-docs-tests.md](docs/archive/2026-12-13-reorganize-docs-tests.md)）。
 - 2026-12-13 補上瀏覽器端自動測試（B-1）。
+- 進行中：分支 `test/server-busy-cleanup`，B-9、B-10，計畫 [docs/plans/2026-12-13-server-busy-cleanup-tests.md](docs/plans/2026-12-13-server-busy-cleanup-tests.md)。
