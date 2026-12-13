@@ -4,9 +4,9 @@ import {setTimeout as delay} from 'node:timers/promises'
 import {bridge} from './core.mjs'
 import {app} from './server.mjs'
 
-const engine='runs/b12977/llama-server.exe'
+const engine='models/llama.cpp-b12977/llama-server.exe'
 const model='Qwen4-35B-A3B-KLX-IQ1_S'
-const weights='runs/qwen-packs/KLX-IQ1_S/'+model+'.gguf'
+const weights='models/qwen4-KLX-IQ1_S/'+model+'.gguf'
 const port=18458
 const opencc='.venv/Scripts/opencc.exe'
 const server=app(port,convertItems,{retryInvalid:true})

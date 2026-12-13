@@ -1,6 +1,7 @@
 data/
 runs/
 output/
+models/
 .env*
 .venv/
 __pycache__/

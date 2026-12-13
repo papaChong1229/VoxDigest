@@ -81,16 +81,14 @@ class TranscriptionBlocks(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg required for audio conversion")
     def test_audio_to_speaker_rows_across_boundary(self):
-        with tempfile.NamedTemporaryFile(dir=".", suffix=" 合成.wav", delete=False) as source:
-            path = Path(source.name)
-        try:
+        # The space and CJK characters in the file name exercise FFmpeg path quoting.
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "會議 合成.wav"
             with wave.open(str(path), "wb") as wav:
                 wav.setparams((2, 2, 8000, 0, "NONE", ""))
                 wav.writeframes(bytes(181 * 8000 * 2 * 2))
             audio = memoryview(read_pcm(path)).cast("f")
             self.assertEqual(read_pcm(path, uploaded=True), audio.tobytes())
-        finally:
-            path.unlink()
         self.assertEqual(len(audio), 181 * 16000)
         self.processor.decode.side_effect = [["測試"], ["FP16"]]
         self.processor.align_word_timestamps.side_effect = [
