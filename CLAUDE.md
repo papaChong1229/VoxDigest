@@ -32,7 +32,7 @@
 ## 測試
 
 ```bash
-node --test --test-timeout=30000 tests/*.test.mjs   # 55 項，約 2 秒
+node --test --test-timeout=30000 tests/*.test.mjs   # 約 2 秒，# fail 0
 .venv/Scripts/python.exe -m pytest -rs                # 18 項，約 4 秒（序列跑，原因見 pytest.ini；缺 FFmpeg 會略過 1 項，不算通過）
 ```
 
@@ -47,5 +47,5 @@ node --test --test-timeout=30000 tests/*.test.mjs   # 55 項，約 2 秒
 
 ## 現況
 
-- 分支 `chore/reorganize-docs-tests`：文件、測試、`runs/` 整理，計畫 [docs/plans/2026-12-13-reorganize-docs-tests.md](docs/plans/2026-12-13-reorganize-docs-tests.md)。
-- 下一步候選：瀏覽器端自動測試（B-1）。
+- 2026-12-13 完成文件、測試、`runs/` 整理（[docs/archive/2026-12-13-reorganize-docs-tests.md](docs/archive/2026-12-13-reorganize-docs-tests.md)）。
+- 進行中：瀏覽器端自動測試（B-1）。

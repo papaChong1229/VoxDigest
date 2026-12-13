@@ -9,7 +9,7 @@ The step list is [.claude/verify.json](../../verify.json); this file explains ea
 
 | Changed | Run | Pass looks like | Time |
 |---|---|---|---|
-| `server.mjs`, `core.mjs`, `meeting.mjs`, `audio.mjs`, `terms.mjs`, `score.mjs`, `index.html`, `workspace.css`, `tests/*.mjs` | `node --test --test-timeout=30000 tests/*.test.mjs` | `# tests 55`, `# fail 0`, `# skipped 0` | ~2 s |
+| `server.mjs`, `core.mjs`, `meeting.mjs`, `audio.mjs`, `terms.mjs`, `score.mjs`, `index.html`, `workspace.css`, `tests/*.mjs` | `node --test --test-timeout=30000 tests/*.test.mjs` | `# fail 0`, `# skipped 0` (exact count in verify.json) | ~2 s |
 | `transcribe.py`, `terminology.py`, `glossary.json`, `tests/test_transcribe.py`, `pytest.ini`, `requirements*.txt` | `ffmpeg -version >/dev/null && .venv/Scripts/python.exe -m pytest -rs` | `18 passed`, nothing skipped | ~4 s |
 | `start-qwen.mjs`, `start-qwen.bat`, `audio.mjs`, UI files, or the summary path | launcher smoke (manual, below) | see below | ~3 min |
 | `transcribe.py`, `terminology.py` on real audio | transcription CLI (manual, below) | see below | ~2 min |

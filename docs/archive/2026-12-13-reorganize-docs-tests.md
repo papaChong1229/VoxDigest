@@ -3,7 +3,7 @@
 Date: 2026-12-13
 Workflow Mode: plan
 Tier: 3
-Status: approved
+Status: complete
 Last reviewed: 2026-12-13
 
 ---
@@ -45,7 +45,7 @@ Out of scope: 原始碼搬進 `src/`、程式行為改動、新測試（瀏覽�
 # Test Strategy
 
 - `node --test --test-timeout=30000 tests/*.test.mjs` → 55 passed
-- `.venv/Scripts/python.exe -m pytest` → 18 passed
+- `.venv/Scripts/python.exe -m pytest -rs` → 18 passed
 - 啟動冒煙：`start-qwen.mjs` 就緒、/models 列出 Qwen4、/summary 用範例回 200
 
 # Current Handoff State
@@ -60,11 +60,10 @@ Completed:
 - Gate 4：codex + reviewer 兩路審查，findings 已修（e984b3c），codex 複審的剩餘項（.gitignore 放行範圍、詞庫生命週期合成單一測試、逾時、verify 命令）已修。
 
 Next:
-- 等使用者同意合併 main 並 push。
-- 下一條線：瀏覽器端自動測試（B-1）。
+- 已合併 main。下一條線：瀏覽器端自動測試（B-1）。
 
 Blockers:
-- 等使用者：README 備份說明那句改寫（超出「只修連結」）是否同意；uv 下載快取刪除待 /deletes 核准。
+- none（README 備份句使用者已同意；uv 快取刪除由使用者自行 /deletes）
 
 # Handoff History
 
