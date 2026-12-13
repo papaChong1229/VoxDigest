@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoxDigest · 會後整理</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#f7f7f2;color:#202822;font:16px/1.75 "Microsoft JhengHei",sans-serif;max-width:1440px;padding:0 4%}header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 0}header{border-bottom:1px solid #ccd1c9}strong{font:bold 26px Georgia;margin-right:auto}h1{font-size:28px;margin:24px 0 0;overflow-wrap:anywhere}h2{font-size:18px}button,select{font:inherit;color:inherit;background:white;border:1px solid #bfcac1;border-radius:6px;padding:6px 14px;cursor:pointer;max-width:100%}button:hover,.on{background:#d8eee4}button:disabled{opacity:.55;cursor:wait}#go{background:#135b4a;color:white}main{display:grid;grid-template-columns:55% 45%;background:white;border:1px solid #d7dad4;border-radius:10px}section{padding:8px 5% 28px;min-width:0}section+section{border-left:1px solid #ddd}article{border-top:1px solid #e2e5df;padding:15px 0;overflow-wrap:anywhere}p{margin:5px 0}small,output{color:#476556}article button{font:14px monospace;color:#12644e;padding:6px 9px;margin-right:8px}footer{position:sticky;bottom:0;background:#f7f7f2}audio{flex:1;min-width:180px}article{scroll-margin:12vh}#status{display:block;margin-bottom:16px}#save{margin-top:16px}@media(max-width:760px){main{display:flex;flex-direction:column-reverse}section+section{border:0;border-bottom:1px solid #ddd}footer{position:static}}
+details{margin-bottom:16px;overflow-wrap:anywhere}summary{cursor:pointer;color:#135b4a}details p{white-space:pre-wrap}
+</style>
+<header><strong>VoxDigest</strong><small>本機工作區</small><button id="load">匯入逐字稿</button><input hidden id="file" type="file" accept=".json,.txt"></header>
+<h1 id="title">部署討論 · 模擬逐字稿</h1>
+<nav><button id="connect">連線模型</button><select aria-label="摘要模型" id="models"><option value="">尚未連線</option></select><button id="go">整理重點</button></nav>
+<output id="status" role="status">可匯入 TXT 或含時間戳的 JSON。只有按下整理重點才會送到本機模型。</output>
+<main><section><h2>逐字稿</h2>
+<details id="original" hidden><summary>核對辨識原文</summary>
+<small>原文保留模型辨識時的字形，未分講者。標為「未辨識」的內容請搭配錄音確認。</small>
+<div id="blocks"></div></details>
+<div id="rows"></div></section><section><h2>會議筆記</h2><div id="notes">連線後選擇模型，產生附來源的決議與待辦。</div><button hidden id="save">下載紀錄</button></section></main>
+<footer><button id="sound">選取錄音</button><input hidden type="file" accept="audio/*,video/*" id="audio"><audio controls id="player"></audio></footer>
+<script src="/ui.js" type="module"></script></html>
