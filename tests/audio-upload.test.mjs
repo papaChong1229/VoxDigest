@@ -18,6 +18,10 @@ describe('/transcribe upload', () => {
         ctx.uploaded = dirname(input)
         assert.equal(await readFile(input, 'utf8'), 'hello')
         stage('decode')
+        if (ctx.fail) {
+          await writeFile(output, '{"rows":', {flag: 'wx'})
+          throw Error(ctx.fail)
+        }
         if (ctx.block) {
           ctx.processing.resolve()
           if (!abort.aborted) await new Promise(resolve => abort.addEventListener('abort', resolve, {once: true}))
@@ -31,7 +35,7 @@ describe('/transcribe upload', () => {
   })
 
   beforeEach(() => {
-    ctx = {uploaded: undefined, block: false, processing: Promise.withResolvers(), cancelled: Promise.withResolvers()}
+    ctx = {uploaded: undefined, block: false, fail: '', processing: Promise.withResolvers(), cancelled: Promise.withResolvers()}
   })
 
   after(() => {
@@ -85,5 +89,20 @@ describe('/transcribe upload', () => {
     assert.equal(retry.status, 200)
     await retry.text()
     await assert.rejects(access(abortedDir), {code: 'ENOENT'})
+  })
+
+  test('a failing transcriber ends the stream with an error line, removes the temp dir and the next upload succeeds', async () => {
+    ctx.fail = '語音轉錄失敗，請確認本機 Cohere 模型與音訊內容。'
+    const response = await upload()
+    assert.equal(response.status, 200)
+    const lines = (await response.text()).trim().split('\n').map(JSON.parse)
+    assert.deepEqual(lines, [{stage: 'decode'}, {error: ctx.fail}])
+    const failedDir = ctx.uploaded
+    assert.ok(failedDir)
+    await assert.rejects(access(failedDir), {code: 'ENOENT'})
+    ctx.fail = ''
+    const retry = await upload()
+    assert.equal(retry.status, 200)
+    assert.deepEqual((await retry.text()).trim().split('\n').map(JSON.parse).at(-1), {doc: {rows: sample, raw: []}})
   })
 })

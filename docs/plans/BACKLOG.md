@@ -11,7 +11,5 @@
 | B-6 | open | 摘要 | 中途取消時各推論引擎是否立刻停止 GPU 運算沒逐一確認；Basalt 未驗證 | 換用其他引擎時 | runbook「改用其他本機摘要服務」 |
 | B-7 | open | 術語 | 英文雙詞與縮寫相似的術語候選沒評估精確率 | 使用者回報誤報多時 | codex-log「辨識品質實驗」 |
 | B-8 | open | 整理 | `runs/before-*` 是導入 git 前的手動備份，帳本仍引用 `runs/before-goal/transcribe.py`；已收進 git，日後可決定是否刪除 | 使用者開口才做 | 2026-12-13-reorganize-docs-tests |
-| B-9 | next | 測試 | 摘要進行中再送一份 `/summary` 應回 409，沒有測試 | docs/plans/2026-12-13-server-busy-cleanup-tests.md | 2026-12-13 review |
-| B-10 | next | 測試 | 轉錄程式失敗（非取消）時上傳暫存檔是否刪除，沒有測試 | docs/plans/2026-12-13-server-busy-cleanup-tests.md | 2026-12-13 review |
 | B-11 | open | 測試 | `start.mjs`、`bench.mjs`、`asr-score.mjs` 沒有自動測試 | 改到這三支時 | 2026-12-13 review |
 | B-12 | open | 介面 | 開著逐字稿時「匯入已有逐字稿」按鈕被藏起來，要重新整理頁面才能匯入另一份 | 使用者覺得不便時 | 2026-12-13 瀏覽器測試 |

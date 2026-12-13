@@ -27,7 +27,7 @@
         "tests/summary-server.test.mjs",
         "tests/terms.test.mjs"
       ],
-      "expect": "# tests 55, # fail 0, # skipped 0",
+      "expect": "# tests 58, # fail 0, # skipped 0",
       "seconds": 2,
       "auto": true,
       "note": "List the files with the glob; passing the tests/ directory is refused by the local delete guard. --test-timeout turns a hung test into a failure."

@@ -34,13 +34,14 @@ BACKLOG B-9 與 B-10。使用者 2026-12-13 原話：「可以往下一步做」
 
 # Current Handoff State
 
-Verify: `node --test --test-timeout=30000 tests/*.test.mjs` -> # tests 55, # fail 0
+Verify: `node --test --test-timeout=30000 tests/*.test.mjs` -> # tests 58, # fail 0
 
 Completed:
 - 2026-12-13：git 與 GitHub 私人 repo、測試拆檔與 pytest、文件重排、models/ 搬遷（docs/archive/2026-12-13-reorganize-docs-tests.md）；瀏覽器測試 tests/browser/（B-1，已合併 main 2cd16cd）。
+- 2026-12-13：B-9、B-10 測試加上（58 項全過；review 指出收完內容後那道 409 沒測到，補一條，拿掉它會紅）；正對照：拿掉 /summary 兩處 busy 409 → B-9 紅；拿掉 audio.mjs finally 刪檔 → 含 B-10 三條紅；還原後全綠。architecture、BACKLOG、verify.json 已更新。
 
 Next:
-- 在分支 test/server-busy-cleanup 上做 B-9、B-10（見 Test Strategy）→ Gate 4 review（reviewer agent 一路即可，Tier 1 測試新增）→ 合併 main 並 push 前先問使用者。
+- Gate 4 review 已做（SHOULD 已補測試，NIT 已處理）並 commit；合併 main 並 push 前先問使用者；合併後計畫搬 docs/archive/、CLAUDE.md 現況與 docs/README.md 一併更新。
 
 Blockers:
 - none。使用者自己會用 /deletes 核准刪除 runs/uv-cache（3.5 GB 套件快取），不要另外刪。

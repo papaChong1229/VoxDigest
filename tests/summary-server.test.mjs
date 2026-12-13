@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {createServer} from 'node:http'
+import {createServer, request} from 'node:http'
 import {after, before, beforeEach, describe, test} from 'node:test'
 import {app} from '../server.mjs'
 import {bridge, parseSummary, sample, validate, defaultPort} from '../core.mjs'
@@ -99,6 +99,62 @@ describe('summary HTTP server against a fake OpenAI-compatible model', () => {
     await assert.rejects(pending, {name: 'AbortError'})
     await within(closed.promise, 5000, 'cancel')
     assert.equal((await post()).status, 200)
+  })
+
+  test('a second summary during processing gets 409 without reaching the model; after the first ends the next succeeds', async () => {
+    const started = Promise.withResolvers(), closed = Promise.withResolvers()
+    hold = {started: started.resolve, closed: closed.resolve}
+    const client = new AbortController()
+    const first = fetch(origin + '/summary', {method: 'POST', signal: client.signal,
+      headers: {origin, 'content-type': 'application/json'}, body: JSON.stringify({rows: sample, model})})
+    await within(started.promise, 5000, 'first summary reaches the model')
+    const firstDone = assert.rejects(first, {name: 'AbortError'})
+    try {
+      const before = calls
+      const second = await post()
+      assert.equal(second.status, 409)
+      assert.equal(await json(second), '上一份摘要仍在處理')
+      assert.equal(calls, before)
+    } finally {client.abort()}
+    await firstDone
+    await within(closed.promise, 5000, 'first summary released')
+    assert.deepEqual((await json(await post())).items, [item])
+  })
+
+  test('a summary whose body was still arriving when another one started gets 409 without reaching the model', async () => {
+    // The second request passes the early busy check while busy is false, then the first one takes the slot.
+    const body = JSON.stringify({rows: sample, model})
+    const {port} = new URL(origin)
+    const entered = new Promise(resolve => server.once('request', resolve))
+    const reply = Promise.withResolvers()
+    const late = request({host: '127.0.0.1', port, path: '/summary', method: 'POST',
+      headers: {origin, 'content-type': 'application/json'}}, res => {
+      let text = ''
+      res.setEncoding('utf8').on('data', s => {text += s}).on('end', () => reply.resolve({status: res.statusCode, text}))
+    }).on('error', reply.reject)
+    late.write(body.slice(0, 10))
+    await within(entered, 5000, 'late request reaches the server')
+    const started = Promise.withResolvers(), closed = Promise.withResolvers()
+    hold = {started: started.resolve, closed: closed.resolve}
+    const client = new AbortController()
+    const first = fetch(origin + '/summary', {method: 'POST', signal: client.signal,
+      headers: {origin, 'content-type': 'application/json'}, body})
+    const firstDone = assert.rejects(first, {name: 'AbortError'})
+    try {
+      await within(started.promise, 5000, 'first summary reaches the model')
+      const before = calls
+      late.end(body.slice(10))
+      const {status, text} = await within(reply.promise, 5000, 'late request answered')
+      assert.equal(status, 409)
+      assert.equal(JSON.parse(text), '上一份摘要仍在處理')
+      assert.equal(calls, before)
+    } finally {
+      late.destroy()
+      client.abort()
+    }
+    await firstDone
+    await within(closed.promise, 5000, 'first summary released')
+    assert.deepEqual((await json(await post())).items, [item])
   })
 })
 
