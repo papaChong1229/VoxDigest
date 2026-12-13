@@ -84,6 +84,8 @@ rtk proxy node --test --test-timeout=30000 tests/*.test.mjs
 rtk proxy .venv\Scripts\python.exe -m pytest -rs
 ```
 
+瀏覽器測試：第一次先 `npm install` 與 `npx playwright install firefox`，之後 `npm run test:browser`。它用 Playwright 的 Firefox 實際操作網頁，轉錄與模型用替身；只用 Firefox，因為全新的 Chromium 設定檔會探測 Windows 密碼而可能鎖帳號。
+
 Node 測試（`tests/*.test.mjs`，Node 內建測試框架）用本機臨時 HTTP 模型替身，不量測 AI 品質。Python 測試（`tests/test_transcribe.py`，pytest）用模擬的辨識結果檢查對齊與講者分配。pytest 裝在 `requirements-dev.txt`。
 
 下列是選用的模型評估，需要正在運行的推論服務或自備參考資料。範例使用 Strata 的 18457，預設 Qwen4 入口請改用 18458。

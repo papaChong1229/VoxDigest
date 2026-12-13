@@ -21,6 +21,7 @@ models/
 .claude/scratch/
 .claude/settings.local.json
 .venv/
+node_modules/
 __pycache__/
 .pytest_cache/
 *.gguf

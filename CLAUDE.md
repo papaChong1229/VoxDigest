@@ -14,7 +14,7 @@
 ## 結構
 
 - 根目錄：程式本體（`server.mjs`、`core.mjs`、`meeting.mjs`、`audio.mjs`、`terms.mjs`、`ui.js`、`index.html`、`transcribe.py`、`terminology.py`、`glossary.json`）與啟動檔（`start-qwen.bat/.mjs`、`start.bat/.mjs`）。
-- `tests/`：Node 內建測試（`*.test.mjs`）與 pytest（`test_transcribe.py`）。
+- `tests/`：Node 內建測試（`*.test.mjs`）、pytest（`test_transcribe.py`）、瀏覽器測試（`browser/`，Playwright Firefox）。
 - `models/`（不進 git）：`llama.cpp-b12977/` 引擎與 `qwen4-KLX-IQ1_S/` 權重，啟動必需，約 19 GB。
 - `runs/`：實驗證據與重跑腳本，git 只追蹤腳本；見 [runs/README.md](runs/README.md)。
 - `data/`（不進 git）：使用者個人詞庫 `personal-glossary.json` 與私人測試錄音。
@@ -26,13 +26,15 @@
 - 轉錄的 `raw` 保留模型原字，無法定位的字標「未辨識」，不硬派講者；摘要來源必須指回原始段落編號。這兩條是產品的核心承諾，由 `tests/test_transcribe.py`、`tests/summary-*.test.mjs` 與 `tests/meeting-batching.test.mjs` 擋。
 - 實驗帳本 `docs/experiments/registry.jsonl` 只追加；它引用的 `runs/...` 檔不搬、不覆寫，因為帳本靠路徑找證據。
 - Python 只用專案 `.venv`（Python 3.12，uv 管理）：`uv pip install --python .venv/Scripts/python.exe ...`，不裝進全域。開發工具記在 `requirements-dev.txt`。
-- 前端不用框架、不用 npm；Node 22 內建功能即可，因為使用者只需雙擊 `start-qwen.bat`。
+- 執行期不用框架、不需要 npm install：Node 22 內建功能即可，因為使用者只需雙擊 `start-qwen.bat`。npm 只裝測試用的 Playwright（devDependency）。
+- 瀏覽器測試只用 Firefox，不用 Chromium，因為全新的 Chromium 設定檔會探測 Windows 密碼、累積登入失敗而鎖帳號。
 - 給使用者的文件（根目錄 `README.md`）寫操作，不寫實作；開發細節放 `docs/`。
 
 ## 測試
 
 ```bash
 node --test --test-timeout=30000 tests/*.test.mjs   # 約 2 秒，# fail 0
+npm run test:browser                                 # 瀏覽器測試，約 15 秒（改到介面或伺服器才跑）
 .venv/Scripts/python.exe -m pytest -rs                # 18 項，約 4 秒（序列跑，原因見 pytest.ini；缺 FFmpeg 會略過 1 項，不算通過）
 ```
 
@@ -48,4 +50,4 @@ node --test --test-timeout=30000 tests/*.test.mjs   # 約 2 秒，# fail 0
 ## 現況
 
 - 2026-12-13 完成文件、測試、`runs/` 整理（[docs/archive/2026-12-13-reorganize-docs-tests.md](docs/archive/2026-12-13-reorganize-docs-tests.md)）。
-- 進行中：瀏覽器端自動測試（B-1）。
+- 2026-12-13 補上瀏覽器端自動測試（B-1）。
