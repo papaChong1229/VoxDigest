@@ -2,9 +2,8 @@ import assert from 'node:assert/strict'
 import {describe, test} from 'node:test'
 import {sample} from '../core.mjs'
 import {summarizeMeeting} from '../meeting.mjs'
+import {item, model} from './helpers.mjs'
 
-const item = {kind: '待辦', text: '測試 ONNX Runtime FP16', owner: 'Amy', due: '下週五', sources: [2, 4, 5]}
-const model = 'fixture-only'
 const longRows = sample.map(r => ({...r, text: r.text + '測'.repeat(460)}))
 
 function makeNotes() {
@@ -33,10 +32,10 @@ describe('summarizeMeeting', () => {
   })
 
   test('keepSections returns per-batch details alongside the same merged items', async () => {
-    const {notes} = makeNotes()
+    const {seen, notes} = makeNotes()
     const merged = await summarizeMeeting(notes, longRows, model)
-    const fresh = makeNotes()
-    const withDetails = await summarizeMeeting(fresh.notes, longRows, model, undefined, {keepSections: true})
+    seen.length = 0
+    const withDetails = await summarizeMeeting(notes, longRows, model, undefined, {keepSections: true})
     assert.deepEqual(withDetails.items, merged.items)
     assert.deepEqual(withDetails.details.map(i => i.sources), [[2], [4], [5]])
   })
@@ -65,17 +64,18 @@ describe('summarizeMeeting', () => {
     assert.deepEqual(sections.items.map(i => i.sources), [[1], [3], [5]])
   })
 
-  test('an already aborted signal rejects a short transcript with AbortError', async () => {
-    const {notes} = makeNotes()
+  describe('with an already aborted signal', () => {
     const cancel = new AbortController()
     cancel.abort()
-    await assert.rejects(summarizeMeeting(notes, sample, model, cancel.signal), {name: 'AbortError'})
-  })
 
-  test('an already aborted signal rejects a long transcript with AbortError', async () => {
-    const {notes} = makeNotes()
-    const cancel = new AbortController()
-    cancel.abort()
-    await assert.rejects(summarizeMeeting(notes, longRows, model, cancel.signal), {name: 'AbortError'})
+    test('rejects a short transcript with AbortError', async () => {
+      const {notes} = makeNotes()
+      await assert.rejects(summarizeMeeting(notes, sample, model, cancel.signal), {name: 'AbortError'})
+    })
+
+    test('rejects a long transcript with AbortError', async () => {
+      const {notes} = makeNotes()
+      await assert.rejects(summarizeMeeting(notes, longRows, model, cancel.signal), {name: 'AbortError'})
+    })
   })
 })

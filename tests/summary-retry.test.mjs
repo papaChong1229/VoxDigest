@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict'
 import {describe, test} from 'node:test'
 import {bridge, sample} from '../core.mjs'
-
-const item = {kind: '待辦', text: '測試 ONNX Runtime FP16', owner: 'Amy', due: '下週五', sources: [2, 4, 5]}
-const model = 'fixture-only'
+import {item, model} from './helpers.mjs'
 
 function run(scenario) {
   const attempts = []

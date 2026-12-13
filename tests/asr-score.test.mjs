@@ -39,7 +39,7 @@ describe('score: CER and speaker midpoint accuracy', () => {
       {cer: 0, correct: 2, total: 2, midpointAccuracy: 1})
   })
 
-  test('a missing second row halves CER and midpoint accuracy', () => {
+  test('dropping the second row raises CER to 0.5 and halves midpoint accuracy', () => {
     const mixed = [...ref, {start: 1, end: 2, text: 'ＦＰ１６。', speaker: '王'}]
     assert.deepEqual(score(mixed, ref, {林: '林'}), {cer: 0.5, correct: 1, total: 2, midpointAccuracy: 0.5})
   })

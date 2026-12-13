@@ -1,26 +1,33 @@
 {
   "version": 1,
-  "note": "Run from the repo root. GPU/model steps are manual: they load ~19 GB onto the RTX 5090 and take the 8765/18458 ports.",
+  "note": "Run from the repo root in Git Bash. GPU/model steps are manual: they load ~19 GB onto the RTX 5090 and take ports 8765/18458. start.mjs, bench.mjs and asr-score.mjs have no automated test (BACKLOG B-11).",
   "steps": [
     {
       "name": "node",
       "kind": "test",
       "tier": "commit",
       "paths": [
-        "*.mjs",
-        "tests/*.test.mjs"
-      ],
-      "exclude_paths": [
-        "start-qwen.mjs",
-        "start.mjs",
-        "bench.mjs",
-        "asr-score.mjs"
+        "server.mjs",
+        "core.mjs",
+        "meeting.mjs",
+        "audio.mjs",
+        "terms.mjs",
+        "score.mjs",
+        "index.html",
+        "workspace.css",
+        "tests/*.mjs"
       ],
       "command": "\"C:/Program Files/nodejs/node.exe\" --test tests/*.test.mjs",
       "targets": [
-        "tests"
+        "tests/asr-score.test.mjs",
+        "tests/audio-upload.test.mjs",
+        "tests/meeting-batching.test.mjs",
+        "tests/personal-dictionary.test.mjs",
+        "tests/summary-retry.test.mjs",
+        "tests/summary-server.test.mjs",
+        "tests/terms.test.mjs"
       ],
-      "expect": "# tests 61, # fail 0",
+      "expect": "# fail 0 and the # tests count printed by the last run (61 on 2026-12-13)",
       "seconds": 2,
       "auto": true,
       "note": "List the files with the glob; passing the tests/ directory is refused by the local delete guard."
@@ -36,11 +43,11 @@
         "pytest.ini",
         "requirements*.txt"
       ],
-      "command": "C:/self_projects/VoxDigest/.venv/Scripts/python.exe -m pytest",
+      "command": "ffmpeg -version >/dev/null && C:/self_projects/VoxDigest/.venv/Scripts/python.exe -m pytest -rs",
       "targets": [
         "tests/test_transcribe.py"
       ],
-      "expect": "18 passed",
+      "expect": "18 passed, no skipped (the FFmpeg test skips without FFmpeg; the ffmpeg -version guard fails the step instead)",
       "seconds": 4,
       "auto": true
     },
@@ -54,30 +61,31 @@
         "server.mjs",
         "core.mjs",
         "meeting.mjs",
+        "audio.mjs",
         "ui.js",
         "index.html",
         "workspace.css"
       ],
-      "command": "node start-qwen.mjs",
-      "expect": "console prints 'VoxDigest http://127.0.0.1:8765'; GET /models lists Qwen4-35B-A3B-KLX-IQ1_S; POST /summary with /sample returns items",
-      "seconds": 60,
+      "command": "node start-qwen.mjs  (then the HTTP checks in .claude/skills/verify/SKILL.md)",
+      "expect": "'VoxDigest http://127.0.0.1:8765' printed; /models lists Qwen4-35B-A3B-KLX-IQ1_S; /transcribe on the holdout MP3 streams stages and ends with a doc; /summary on /sample returns items",
+      "seconds": 180,
       "auto": false,
-      "manual_reason": "Loads the 19 GB Qwen4 model on the GPU and holds ports 8765/18458; ask the user first. Steps in .claude/skills/verify/SKILL.md."
+      "manual_reason": "Loads the 19 GB Qwen4 model and the ASR models on the GPU, holds ports 8765/18458 and reads a private recording; ask the user first."
     },
     {
-      "name": "transcribe-real",
+      "name": "transcribe-cli",
       "kind": "test",
       "tier": "full",
       "paths": [
         "transcribe.py",
-        "audio.mjs",
-        "terminology.py"
+        "terminology.py",
+        "glossary.json"
       ],
-      "command": "C:/self_projects/VoxDigest/.venv/Scripts/python.exe -X utf8 -B transcribe.py data/gui-check/20261127-holdout.mp3 <new output path>.json",
-      "expect": "JSON with rows and raw; rows non-empty",
+      "command": "HF_HUB_OFFLINE=1 C:/self_projects/VoxDigest/.venv/Scripts/python.exe -X utf8 -B transcribe.py data/gui-check/20261127-holdout.mp3 \"$TEMP/voxdigest-holdout-$(date +%s).json\"",
+      "expect": "exit 0; output JSON has non-empty rows and raw",
       "seconds": 120,
       "auto": false,
-      "manual_reason": "Runs Cohere 2 + Community-1 on the GPU with a private recording; ask the user first and write to a new output path."
+      "manual_reason": "Runs Cohere 2 + Community-1 on the GPU over a private recording; ask the user first."
     }
   ]
 }

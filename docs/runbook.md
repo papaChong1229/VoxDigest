@@ -15,29 +15,26 @@
 | `models/llama.cpp-b12977/llama-server.exe` 與同目錄執行檔依賴 | 本機摘要引擎 |
 | `models/qwen4-KLX-IQ1_S/Qwen4-35B-A3B-KLX-IQ1_S.gguf` | 本機 Qwen4 權重 |
 
-請保留 `models` 中的引擎與權重，它們不在 git 裡，只複製原始碼無法重建整套服務。模型版本與來源見[本機摘要與量化驗收](experiments/2026-12-13-codex-log.md#本機摘要與量化驗收)。`runs` 是實驗紀錄與證據，內容說明見 [runs/README.md](../runs/README.md)。
+請保留 `models` 中的引擎與權重，它們不在 git 裡，只複製原始碼無法重建整套服務。要重新下載時，llama.cpp b12977 Windows CUDA 版整個資料夾（含所有 DLL）放到 `models/llama.cpp-b12977/`，權重放到 `models/qwen4-KLX-IQ1_S/`；`runs/` 裡當年的下載腳本仍寫舊位置 `runs/b12977`、`runs/qwen-packs/`，下載後要搬過來。模型版本與來源見[本機摘要與量化驗收](experiments/2026-12-13-codex-log.md#本機摘要與量化驗收)。`runs` 是實驗紀錄與證據，內容說明見 [runs/README.md](../runs/README.md)。
 
 `start-qwen.bat` 會切換到專案目錄，以 `--open` 執行 `start-qwen.mjs`。程式先在 127.0.0.1:18458 載入模型，確認模型名稱後才在 127.0.0.1:8765 提供工作區。載入最多等待 10 分鐘。若顯示埠已占用，先檢查是否已開啟工作區，勿重複啟動。摘要文字與期限經 OpenCC 轉繁體，講者與引用編號保持不變。
 
 ## 轉錄環境與命令列測試
 
-使用隔離的 Python 3.11 或 3.12 環境、支援 RTX 5090 的 CUDA PyTorch 和相符的 torchaudio，並確認 FFmpeg 可執行。先在 [Community-1](https://huggingface.co/pyannote/speaker-diarization-community-1) 確認存取權，透過 HF 本機登入或環境提供授權。首次載入會下載模型，快取完成後可設 HF_HUB_OFFLINE=1。不要把 token 放入專案。以下假設已啟用專案隔離環境。
+專案環境是 uv 建立的 `.venv`（Python 3.12），需要支援 RTX 5090 的 CUDA PyTorch 和相符的 torchaudio，並確認 FFmpeg 可執行。先在 [Community-1](https://huggingface.co/pyannote/speaker-diarization-community-1) 確認存取權，透過 HF 本機登入或環境提供授權。首次載入會下載模型，快取完成後可設 HF_HUB_OFFLINE=1。不要把 token 放入專案。以下命令在 Git Bash 從專案根目錄執行；`requirements.txt` 是執行所需，`requirements-dev.txt` 另加 pytest。
 
-```powershell
-rtk proxy python -m pip install -r requirements.txt
-rtk proxy python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_arch_list())"
-rtk proxy python transcribe.py data/meeting.m4a data/meeting.json
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv/Scripts/python.exe -r requirements-dev.txt --torch-backend=auto
+.venv/Scripts/python.exe -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_arch_list())"
+.venv/Scripts/python.exe -X utf8 -B transcribe.py data/meeting.m4a data/meeting.json
 ```
 
 需自行提供 data/ 下錄音。輸出不可覆寫。先跑短音訊，失敗保留原檔。可加 --nano。依 [Cohere 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) 中文模式，先轉錄後做全檔講者分離。每 180 秒硬切有斷詞風險。取時間交集最大的單一講者，不含多人重疊標記或真名辨識。
 
 已用 RTX 5090 跑過 Cohere 2 與 Community-1，nano 尚未驗證。raw 完整保留模型輸出的字形，rows 用 OpenCC s2tw 轉為臺灣繁體。若出現 `Timed text differs from raw`，請展開原文核對。無時間對齊或重複字位置不明的內容標為「未辨識」，顯示的是相鄰已知位置之間的核對範圍，可能為零秒。模型明確回報 unaligned_words 或順序無法匹配時仍拒絕輸出。短插話與重疊語音容易分錯講者。
 
-若使用 uv，可在已建立專案虛擬環境後用以下命令安裝 [requirements.txt](../requirements.txt) 內的依賴。
-
-```bat
-rtk proxy uv --no-progress pip install --python .venv\Scripts\python.exe -r requirements-dev.txt --torch-backend=auto
-```
+套件下載快取用 uv 預設的使用者快取（原本放在 `runs/uv-cache`，2026-12-13 起不再放專案內）。
 
 ## 時間對齊與內建詞庫
 

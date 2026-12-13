@@ -3,16 +3,14 @@ import {access, readFile, writeFile} from 'node:fs/promises'
 import {dirname} from 'node:path'
 import {after, before, beforeEach, describe, test} from 'node:test'
 import {sample} from '../core.mjs'
+import {listen, within} from './helpers.mjs'
 import {app} from '../server.mjs'
 import {transcribeUpload} from '../audio.mjs'
-
-const listen = s => new Promise((ok, no) => s.once('error', no).listen(0, '127.0.0.1', () => ok(s.address().port)))
 
 describe('/transcribe upload', () => {
   let ctx, server, origin
   const upload = (body = 'hello', from = origin, type = 'application/octet-stream', signal) =>
     fetch(origin + '/transcribe', {method: 'POST', headers: {origin: from, 'content-type': type}, body, signal})
-  const deadline = () => new Promise((_, reject) => setTimeout(() => reject(Error('cancel timeout')), 5000).unref())
 
   before(async () => {
     server = app(18458, undefined, {transcribe: (req, progress, signal) =>
@@ -22,7 +20,7 @@ describe('/transcribe upload', () => {
         stage('decode')
         if (ctx.block) {
           ctx.processing.resolve()
-          await new Promise(resolve => abort.addEventListener('abort', resolve, {once: true}))
+          if (!abort.aborted) await new Promise(resolve => abort.addEventListener('abort', resolve, {once: true}))
           abort.throwIfAborted()
         }
         stage('transcribe')
@@ -71,25 +69,16 @@ describe('/transcribe upload', () => {
     await assert.rejects(access(ctx.uploaded), {code: 'ENOENT'})
   })
 
-  test('rejects a second upload with 409 while one is processing', async () => {
+  test('a second upload during processing gets 409; cancelling the first cleans its temp dir and the next upload succeeds', async () => {
     ctx.block = true
     const stop = new AbortController()
     const pending = await upload('hello', origin, 'application/octet-stream', stop.signal)
-    await ctx.processing.promise
+    assert.equal(pending.status, 200)
+    await within(ctx.processing.promise, 5000, 'processing')
     assert.equal((await upload()).status, 409)
     stop.abort()
-    await assert.rejects(pending.text(), {name: 'AbortError'})
-    await Promise.race([ctx.cancelled.promise, deadline()])
-  })
-
-  test('cancelling an upload removes its temp dir and lets the next upload succeed', async () => {
-    ctx.block = true
-    const stop = new AbortController()
-    const pending = await upload('hello', origin, 'application/octet-stream', stop.signal)
-    await ctx.processing.promise
-    stop.abort()
-    await assert.rejects(pending.text(), {name: 'AbortError'})
-    await Promise.race([ctx.cancelled.promise, deadline()])
+    await within(assert.rejects(pending.text(), {name: 'AbortError'}), 5000, 'abort')
+    await within(ctx.cancelled.promise, 5000, 'cancelled')
     ctx.block = false
     const abortedDir = ctx.uploaded
     const retry = await upload()

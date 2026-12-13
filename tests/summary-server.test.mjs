@@ -3,11 +3,9 @@ import {createServer} from 'node:http'
 import {after, before, beforeEach, describe, test} from 'node:test'
 import {app} from '../server.mjs'
 import {bridge, parseSummary, sample, validate, defaultPort} from '../core.mjs'
+import {item, listen, model, within} from './helpers.mjs'
 
-const listen = s => new Promise((ok, no) => s.once('error', no).listen(0, '127.0.0.1', () => ok(s.address().port)))
 const json = async response => JSON.parse(await response.text())
-const item = {kind: '待辦', text: '測試 ONNX Runtime FP16', owner: 'Amy', due: '下週五', sources: [2, 4, 5]}
-const model = 'fixture-only'
 
 describe('summary HTTP server against a fake OpenAI-compatible model', () => {
   let responseModel, stop, calls, received, hold
@@ -16,6 +14,7 @@ describe('summary HTTP server against a fake OpenAI-compatible model', () => {
     headers: {origin: from, 'content-type': 'application/json'}, body: JSON.stringify({rows: sample, model: id})})
 
   before(async () => {
+    calls = 0
     fake = createServer(async (req, res) => {
       if (req.url === '/v1/models') return res.end(JSON.stringify({data: [{id: model}]}))
       if (req.url !== '/v1/chat/completions') return res.writeHead(404).end()
@@ -41,8 +40,6 @@ describe('summary HTTP server against a fake OpenAI-compatible model', () => {
   beforeEach(() => {
     responseModel = model
     stop = 'stop'
-    calls = 0
-    received = undefined
     hold = null
   })
 
@@ -69,7 +66,7 @@ describe('summary HTTP server against a fake OpenAI-compatible model', () => {
     assert.deepEqual(await json(await fetch(origin + '/models')), [model])
   })
 
-  test('rejects a foreign origin and an unknown model without calling the model', async () => {
+  test('rejects a foreign origin and an unknown model, and no request so far reached the model', async () => {
     assert.equal((await post(model, 'http://example.org')).status, 403)
     assert.equal((await post('wrong')).status, 400)
     assert.equal(calls, 0)
@@ -97,11 +94,10 @@ describe('summary HTTP server against a fake OpenAI-compatible model', () => {
     const client = new AbortController()
     const pending = fetch(origin + '/summary', {method: 'POST', signal: client.signal,
       headers: {origin, 'content-type': 'application/json'}, body: JSON.stringify({rows: sample, model})})
-    const deadline = new Promise((_, reject) => setTimeout(() => reject(Error('cancel timeout')), 5000).unref())
-    await Promise.race([started.promise, deadline])
+    await within(started.promise, 5000, 'cancel')
     client.abort()
     await assert.rejects(pending, {name: 'AbortError'})
-    await Promise.race([closed.promise, deadline])
+    await within(closed.promise, 5000, 'cancel')
     assert.equal((await post()).status, 200)
   })
 })
@@ -115,7 +111,7 @@ describe('bridge, parseSummary and validate checks', () => {
     assert.equal(defaultPort, 18457)
   })
 
-  test('bridge rejects a non-numeric string port', () => {
+  test('bridge rejects a numeric string port', () => {
     assert.throws(() => bridge('8080'))
   })
 

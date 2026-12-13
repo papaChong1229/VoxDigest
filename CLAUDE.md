@@ -21,9 +21,9 @@
 
 ## 規則
 
-- 只連 127.0.0.1，錄音、逐字稿、詞庫不送任何外部服務（含 review、網查時貼的內容），因為都是私人會議內容。伺服器端由 `tests/*` 的 403 來源檢查擋。
+- 只連 127.0.0.1，錄音、逐字稿、詞庫不送任何外部服務（含 review、網查時貼的內容），因為都是私人會議內容。伺服器端的外部 Origin 403 由三個 HTTP 測試檔擋。
 - `data/`、`models/`、`runs/` 的資料與 `output/` 不進 git，因為含私人錄音、授權資料或大檔；改 `.gitignore` 時確認 `git status` 沒冒出這些。
-- 轉錄的 `raw` 保留模型原字，無法定位的字標「未辨識」，不硬派講者；摘要來源必須指回原始段落編號。這兩條是產品的核心承諾，由 `tests/test_transcribe.py` 與 `tests/summary-*.test.mjs` 擋。
+- 轉錄的 `raw` 保留模型原字，無法定位的字標「未辨識」，不硬派講者；摘要來源必須指回原始段落編號。這兩條是產品的核心承諾，由 `tests/test_transcribe.py`、`tests/summary-*.test.mjs` 與 `tests/meeting-batching.test.mjs` 擋。
 - 實驗帳本 `docs/experiments/registry.jsonl` 只追加；它引用的 `runs/...` 檔不搬、不覆寫，因為帳本靠路徑找證據。
 - Python 只用專案 `.venv`（Python 3.12，uv 管理）：`uv pip install --python .venv/Scripts/python.exe ...`，不裝進全域。開發工具記在 `requirements-dev.txt`。
 - 前端不用框架、不用 npm；Node 22 內建功能即可，因為使用者只需雙擊 `start-qwen.bat`。
@@ -32,8 +32,8 @@
 ## 測試
 
 ```bash
-node --test tests/*.test.mjs                 # 61 項，約 2 秒
-.venv/Scripts/python.exe -m pytest           # 18 項，約 4 秒（序列跑，原因見 pytest.ini）
+node --test tests/*.test.mjs                 # 約 2 秒
+.venv/Scripts/python.exe -m pytest -rs       # 18 項，約 4 秒（序列跑，原因見 pytest.ini；缺 FFmpeg 會略過 1 項，不算通過）
 ```
 
 - Node 測試要用 `tests/*.test.mjs` 列出檔案，不要傳 `tests/` 目錄：這台機器的刪檔守衛讀不到目錄參數，會整條拒絕。
