@@ -3,23 +3,26 @@ import {readFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {after, before, describe, test} from 'node:test'
 import {
-  allRequests, clock, closeAll, launch, meetingFile, modelName, notes, notesDone, openSession, raw, rows,
-  speakerLabel, startStack, upload
+  chooseAudio, clock, launch, meetingFile, modelName, notes, notesDone, openSession, raw, rows, speakerLabel, startStack,
+  upload
 } from './stack.mjs'
 
 // Each scenario owns its fake model, app server, temp dir and browser context, so scenarios run side by side
 // on one shared Firefox. Every scenario also checks that its page only talked to its own 127.0.0.1 app.
-const parallel = Number(process.env.BROWSER_TESTS_PARALLEL) || 4
 let browser
 
-function scenario(name, fn, {options = {}, stack: stackOptions, viewport} = {}) {
-  test(name, options, async () => {
+function scenario(name, fn, {stack: stackOptions, viewport} = {}) {
+  test(name, async () => {
     const stack = await startStack(stackOptions)
     let session
     try {
       session = await openSession(browser, stack, viewport)
       await fn({stack, session, page: session.page})
+      // CSP reports reach node asynchronously; one round trip per page flushes the ones already sent.
+      await Promise.all(session.context.pages().map(p => p.evaluate(() => 0)))
       assert.deepEqual(session.errors, [], 'uncaught errors in the page')
+      assert.deepEqual(session.violations, [], 'the page tried to load something its CSP blocks')
+      assert.ok(session.requests.length > 0, 'the page made requests that were checked')
       for (const {url} of session.requests) {
         assert.ok(url.startsWith(stack.origin + '/') || url.startsWith('blob:' + stack.origin + '/'), 'non-local request ' + url)
       }
@@ -32,7 +35,7 @@ function scenario(name, fn, {options = {}, stack: stackOptions, viewport} = {}) 
 
 const rowBoxes = page => page.locator('#rows article')
 const noteBox = (page, item) => page.locator('#notes article').filter({hasText: item.text})
-const transcribePosts = session => session.requests.filter(r => r.method === 'POST' && r.url.endsWith('/transcribe')).length
+const posts = (session, path, from = 0) => session.requests.slice(from).filter(r => r.method === 'POST' && r.url.endsWith(path))
 
 async function saveDownload(page, button, stack) {
   const [file] = await Promise.all([page.waitForEvent('download'), page.click(button)])
@@ -63,15 +66,12 @@ async function assertNotes(page) {
   for (const item of notes) assert.ok(await noteBox(page, item).isVisible(), 'note visible: ' + item.text)
 }
 
-describe('browser UI (Firefox) against the real server with a fake transcriber and model', {concurrency: parallel}, () => {
+describe('browser UI (Firefox) against the real server with a fake transcriber and model', {concurrency: 4}, () => {
   before(async () => {
     browser = await launch()
   })
 
-  after(async () => {
-    await browser?.close()
-    await closeAll()
-  })
+  after(() => browser?.close())
 
   scenario('upload through the file chooser shows the transcript and writes the meeting notes without clicking 整理重點', async ({stack, session, page}) => {
     await upload(page)
@@ -84,20 +84,20 @@ describe('browser UI (Firefox) against the real server with a fake transcriber a
     assert.equal(stack.model.requests.length, 1, 'exactly one summary request, made by the upload itself')
     assert.equal(stack.model.requests[0].model, modelName)
     assert.deepEqual(stack.uploads, [meetingFile.buffer], 'the server received the chosen file bytes')
-    assert.equal(transcribePosts(session), 1)
+    assert.equal(posts(session, '/transcribe').length, 1)
   })
 
   scenario('clicking a source time under a note highlights that transcript row and moves the player there', async ({page}) => {
     await upload(page)
     const todo = notes[1]
-    await noteBox(page, todo).getByTitle('前往第 2 段').click()
-    assert.equal(await page.locator('#rows .on').count(), 1)
-    assert.equal(await page.locator('#rows .on').innerText(), rows[1].text)
-    await page.waitForFunction(t => document.getElementById('player').currentTime >= t - 0.5, rows[1].start)
-    await noteBox(page, todo).getByTitle('前往第 4 段').click()
-    assert.equal(await page.locator('#rows .on').count(), 1, 'the highlight moves instead of piling up')
-    assert.equal(await page.locator('#rows .on').innerText(), rows[3].text)
-    await page.waitForFunction(t => document.getElementById('player').currentTime >= t - 0.5, rows[3].start)
+    for (const n of [2, 4]) {
+      await noteBox(page, todo).getByTitle('前往第 ' + n + ' 段').click()
+      // jump() sets currentTime synchronously, so read it straight away, before playback moves it.
+      const seek = await page.evaluate(() => document.getElementById('player').currentTime)
+      assert.ok(Math.abs(seek - rows[n - 1].start) < 0.5, `player at ${seek}, expected row ${n} start ${rows[n - 1].start}`)
+      assert.equal(await page.locator('#rows .on').count(), 1, 'the highlight moves instead of piling up')
+      assert.equal(await page.locator('#rows .on').innerText(), rows[n - 1].text)
+    }
   })
 
   scenario('下載紀錄 saves a .json whose rows equal the transcript and whose notes are the model items', async ({stack, page}) => {
@@ -115,17 +115,15 @@ describe('browser UI (Firefox) against the real server with a fake transcriber a
     const saved = await saveDownload(page, '#save', stack)
     assert.equal(stack.model.requests.length, 1)
     assert.equal(stack.uploads.length, 1)
-    const posts = transcribePosts(session)
-
-    const fresh = await session.context.newPage()
-    fresh.on('pageerror', e => session.errors.push(String(e)))
-    await fresh.goto(stack.origin)
+    const fresh = await session.newPage()
+    const mark = session.requests.length
     await importFile(fresh, saved.path)
     await fresh.locator('#status').filter({hasText: '已載入完整紀錄'}).waitFor()
     await assertTranscript(fresh)
     await assertNotes(fresh)
     assert.equal(await fresh.locator('#title').innerText(), 'meeting-VoxDigest.json')
-    assert.equal(transcribePosts(session), posts, 'no /transcribe request during the import')
+    assert.deepEqual(posts(session, '/transcribe', mark), [], 'no /transcribe request during the import')
+    assert.deepEqual(posts(session, '/summary', mark), [], 'no /summary request during the import')
     assert.equal(stack.uploads.length, 1, 'the server transcribed nothing during the import')
     assert.equal(stack.model.requests.length, 1, 'the model was not called during the import')
   })
@@ -135,8 +133,12 @@ describe('browser UI (Firefox) against the real server with a fake transcriber a
     const saved = await saveDownload(page, '#exportText', stack)
     assert.equal(saved.name, 'meeting-VoxDigest.txt')
     for (const item of notes) assert.ok(saved.text.includes(item.text), 'export lists the note: ' + item.text)
-    for (const row of rows) assert.ok(saved.text.includes(row.text), 'export lists the row: ' + row.text)
-    const lines = saved.text.split(/\r?\n/).map(s => s.replace(/^﻿/, '')).filter(s => s.trim())
+    const lines = saved.text.split(/\r?\n/).map(s => s.replace(/^\ufeff/, '')).filter(s => s.trim())
+    for (const row of rows) {
+      const range = `[${clock(row.start)} \u2013 ${clock(row.end)}]`
+      const exported = lines.filter(l => l.includes(range) && l.includes(speakerLabel[row.speaker]) && l.includes(row.text))
+      assert.equal(exported.length, 1, `one export line has ${range}, ${speakerLabel[row.speaker]} and the text of: ${row.text}`)
+    }
 
     // #load lives in the empty-state section, which is hidden once a transcript is open, so the already
     // loaded page can only be fed through the hidden #file input (the path 匯入已有逐字稿 uses on a fresh page).
@@ -157,9 +159,7 @@ describe('browser UI (Firefox) against the real server with a fake transcriber a
 
   scenario('a failing model keeps the transcript, shows the error and 整理重點, and succeeds after the model recovers', async ({stack, page}) => {
     stack.model.mode = 'error'
-    const chooser = page.waitForEvent('filechooser')
-    await page.click('#choose')
-    await (await chooser).setFiles(meetingFile)
+    await chooseAudio(page)
     await page.locator('#status').filter({hasText: '逐字稿已保留'}).waitFor()
     assert.match(await page.locator('#status').innerText(), /推論服務 HTTP 500/)
     await assertTranscript(page)
@@ -220,10 +220,4 @@ describe('browser UI (Firefox) against the real server with a fake transcriber a
       assert.ok(scrollWidth <= viewport.width, `scrollWidth ${scrollWidth} exceeds viewport ${viewport.width}`)
     }, {viewport, stack: {dictionary: [{before: 'VRAN', after: 'VRAM', cues: ['模型']}]}})
   }
-})
-
-test('every request the pages made across the scenarios went to a local 127.0.0.1 origin', () => {
-  assert.ok(allRequests.length > 20, 'requests were recorded: ' + allRequests.length)
-  const foreign = allRequests.filter(url => !/^(blob:)?http:\/\/127\.0\.0\.1:\d+\//.test(url))
-  assert.deepEqual(foreign, [])
 })

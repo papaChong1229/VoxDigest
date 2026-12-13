@@ -52,6 +52,32 @@
       "auto": true
     },
     {
+      "name": "browser",
+      "kind": "test",
+      "tier": "changed",
+      "paths": [
+        "ui.js",
+        "index.html",
+        "workspace.css",
+        "server.mjs",
+        "audio.mjs",
+        "core.mjs",
+        "meeting.mjs",
+        "terms.mjs",
+        "tests/browser/*.mjs",
+        "tests/helpers.mjs",
+        "package.json"
+      ],
+      "command": "\"C:/Program Files/nodejs/node.exe\" --test --test-timeout=120000 tests/browser/*.test.mjs",
+      "targets": [
+        "tests/browser/ui.test.mjs"
+      ],
+      "expect": "# tests 9, # fail 0, # todo 0",
+      "seconds": 10,
+      "auto": true,
+      "note": "Playwright Firefox, headless, fakes for the transcriber and the model. Needs `npm install` and `npx playwright install firefox` once. Never switch it to Chromium: fresh Chromium profiles probe the Windows password and can lock the account. Runs 4 scenarios at a time on one Firefox; measured peak ~1.3 GB for the Firefox process tree (2026-12-13)."
+    },
+    {
       "name": "launcher-smoke",
       "kind": "test",
       "tier": "full",

@@ -31,8 +31,8 @@ export const notes = [
 export const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0')
 
 // A real, playable 60 s mono WAV (silence), so the page's audio element behaves like it does for a recording.
-export function recording(seconds = 60, rate = 8000) {
-  const data = Buffer.alloc(seconds * rate, 128), head = Buffer.alloc(44)
+function recording() {
+  const rate = 8000, data = Buffer.alloc(60 * rate, 128), head = Buffer.alloc(44)
   head.write('RIFF', 0)
   head.writeUInt32LE(36 + data.length, 4)
   head.write('WAVEfmt ', 8)
@@ -49,87 +49,93 @@ export function recording(seconds = 60, rate = 8000) {
 }
 export const meetingFile = {name: 'meeting.wav', mimeType: 'audio/wav', buffer: recording()}
 
-const live = new Set()
-export const allRequests = []
-
-export async function launch() {
-  return firefox.launch({headless: true})
-}
-
-export async function closeAll() {
-  await Promise.allSettled([...live].map(stack => stack.close()))
-}
+export const launch = () => firefox.launch({headless: true})
 
 // Fake model server + the real app() with an injected transcriber, all on port 0.
 export async function startStack({dictionary} = {}) {
   const dir = await mkdtemp(join(tmpdir(), 'voxdigest-browser-'))
-  const dictionaryPath = join(dir, 'personal-glossary.json')
-  if (dictionary) await writeFile(dictionaryPath, JSON.stringify({revision: 'seed', entries: dictionary}))
-  const model = {mode: 'ok', requests: []}
-  const uploads = []
-  const fake = createServer(async (req, res) => {
-    if (req.url === '/v1/models') return res.end(JSON.stringify({data: [{id: modelName}]}))
-    if (req.url !== '/v1/chat/completions') return res.writeHead(404).end()
-    let body = ''
-    req.setEncoding('utf8')
-    for await (const chunk of req) body += chunk
-    const request = JSON.parse(body)
-    model.requests.push(request)
-    if (model.mode === 'error') return res.writeHead(500).end()
-    res.end(JSON.stringify({model: request.model, choices: [{finish_reason: 'stop', message: {content: JSON.stringify(notes)}}]}))
-  })
-  const server = app(await listen(fake), undefined, {
-    dictionaryPath,
-    transcribe: (req, progress, signal) => transcribeUpload(req, progress, signal, async (input, output, stage) => {
-      uploads.push(await readFile(input))
-      stage('decode')
-      stage('transcribe', 1, 2)
-      stage('transcribe', 2, 2)
-      stage('speakers')
-      await writeFile(output, JSON.stringify({rows, raw}), {flag: 'wx'})
-    })
-  })
-  const stack = {
-    dir, dictionaryPath, model, uploads,
-    origin: 'http://127.0.0.1:' + await listen(server),
-    async close() {
-      live.delete(stack)
-      for (const s of [server, fake]) {
-        s.closeAllConnections()
-        s.close()
-      }
-      await rm(dir, {recursive: true, force: true})
+  const servers = []
+  const close = async () => {
+    for (const s of servers) {
+      s.closeAllConnections()
+      s.close()
     }
+    await rm(dir, {recursive: true, force: true})
   }
-  live.add(stack)
-  return stack
+  try {
+    const dictionaryPath = join(dir, 'personal-glossary.json')
+    if (dictionary) await writeFile(dictionaryPath, JSON.stringify({revision: 'seed', entries: dictionary}))
+    const model = {mode: 'ok', requests: []}
+    const uploads = []
+    const fake = createServer(async (req, res) => {
+      if (req.url === '/v1/models') return res.end(JSON.stringify({data: [{id: modelName}]}))
+      if (req.url !== '/v1/chat/completions') return res.writeHead(404).end()
+      let body = ''
+      req.setEncoding('utf8')
+      for await (const chunk of req) body += chunk
+      const request = JSON.parse(body)
+      model.requests.push(request)
+      if (model.mode === 'error') return res.writeHead(500).end()
+      res.end(JSON.stringify({model: request.model, choices: [{finish_reason: 'stop', message: {content: JSON.stringify(notes)}}]}))
+    })
+    servers.push(fake)
+    const server = app(await listen(fake), undefined, {
+      dictionaryPath,
+      transcribe: (req, progress, signal) => transcribeUpload(req, progress, signal, async (input, output, stage) => {
+        uploads.push(await readFile(input))
+        stage('decode')
+        stage('transcribe', 1, 2)
+        stage('transcribe', 2, 2)
+        stage('speakers')
+        await writeFile(output, JSON.stringify({rows, raw}), {flag: 'wx'})
+      })
+    })
+    servers.push(server)
+    return {dir, dictionaryPath, model, uploads, origin: 'http://127.0.0.1:' + await listen(server), close}
+  } catch (error) {
+    await close()
+    throw error
+  }
 }
 
-// One browser context (own storage) pointed at a stack; records every request and uncaught page error.
+// One browser context (own storage) pointed at a stack; records every request, uncaught page error and CSP violation.
 export async function openSession(browser, stack, viewport = {width: 1280, height: 800}) {
   const context = await browser.newContext({viewport, locale: 'zh-TW', acceptDownloads: true})
-  const requests = [], errors = []
-  context.on('request', r => {
-    requests.push({method: r.method(), url: r.url()})
-    allRequests.push(r.url())
-  })
-  const watch = page => page.on('pageerror', e => errors.push(String(e)))
-  const newPage = async () => {
-    const page = await context.newPage()
-    watch(page)
-    await page.goto(stack.origin)
-    await page.locator('#connection').filter({hasText: '本機模型就緒'}).waitFor()
-    return page
+  try {
+    const requests = [], errors = [], violations = []
+    context.on('request', r => requests.push({method: r.method(), url: r.url()}))
+    // The app's CSP blocks outside fetches before the network layer reports a request, so an attempt to
+    // send data out is only visible as a securitypolicyviolation event inside the page.
+    await context.exposeFunction('reportCspViolation', detail => violations.push(detail))
+    await context.addInitScript(() => {
+      document.addEventListener('securitypolicyviolation', e => {
+        window.reportCspViolation(`${e.violatedDirective} blocked ${e.blockedURI}`)
+      }, true)
+    })
+    const newPage = async () => {
+      const page = await context.newPage()
+      page.on('pageerror', e => errors.push(String(e)))
+      await page.goto(stack.origin)
+      await page.locator('#connection').filter({hasText: '本機模型就緒'}).waitFor()
+      return page
+    }
+    return {context, requests, errors, violations, newPage, page: await newPage(), close: () => context.close()}
+  } catch (error) {
+    await context.close()
+    throw error
   }
-  return {context, requests, errors, newPage, page: await newPage(), close: () => context.close()}
 }
 
-export async function upload(page, file = meetingFile) {
+export async function chooseAudio(page) {
   const chooser = page.waitForEvent('filechooser')
   await page.click('#choose')
-  await (await chooser).setFiles(file)
-  await notesDone(page)
+  await (await chooser).setFiles(meetingFile)
 }
 
-export const notesDone = (page, count = notes.length) =>
-  page.locator('#status').filter({hasText: '已完成 ' + count + ' 項重點'}).waitFor()
+export const notesDone = page =>
+  page.locator('#status').filter({hasText: '已完成 ' + notes.length + ' 項重點'}).waitFor()
+
+export async function upload(page) {
+  await chooseAudio(page)
+  await notesDone(page)
+}

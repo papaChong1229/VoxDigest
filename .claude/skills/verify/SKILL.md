@@ -11,10 +11,11 @@ The step list is [.claude/verify.json](../../verify.json); this file explains ea
 |---|---|---|---|
 | `server.mjs`, `core.mjs`, `meeting.mjs`, `audio.mjs`, `terms.mjs`, `score.mjs`, `index.html`, `workspace.css`, `tests/*.mjs` | `node --test --test-timeout=30000 tests/*.test.mjs` | `# fail 0`, `# skipped 0` (exact count in verify.json) | ~2 s |
 | `transcribe.py`, `terminology.py`, `glossary.json`, `tests/test_transcribe.py`, `pytest.ini`, `requirements*.txt` | `ffmpeg -version >/dev/null && .venv/Scripts/python.exe -m pytest -rs` | `18 passed`, nothing skipped | ~4 s |
-| `start-qwen.mjs`, `start-qwen.bat`, `audio.mjs`, UI files, or the summary path | launcher smoke (manual, below) | see below | ~3 min |
+| `ui.js`, `index.html`, `workspace.css`, or any server module the page calls | `npm run test:browser` (Playwright Firefox, fakes for transcriber and model) | `# fail 0`, `# todo 0` | ~15 s |
+| `start-qwen.mjs`, `start-qwen.bat`, `audio.mjs`, or the real summary path | launcher smoke (manual, below) | see below | ~3 min |
 | `transcribe.py`, `terminology.py` on real audio | transcription CLI (manual, below) | see below | ~2 min |
 
-The two automatic steps are independent; run them in parallel. Pass the Node test files as a glob, not the `tests/` directory (the local delete guard refuses a directory argument). `start.mjs`, `bench.mjs` and `asr-score.mjs` have no automated test yet (BACKLOG B-11).
+The automatic steps are independent; run them in parallel. The browser step needs `npm install` and `npx playwright install firefox` once; keep it on Firefox (fresh Chromium profiles probe the Windows password and can lock the account). Pass the Node test files as a glob, not the `tests/` directory (the local delete guard refuses a directory argument). `start.mjs`, `bench.mjs` and `asr-score.mjs` have no automated test yet (BACKLOG B-11).
 
 ## Manual: launcher smoke (ask the user first)
 
