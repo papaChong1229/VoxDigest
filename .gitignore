@@ -1,9 +1,28 @@
 data/
-runs/
+# runs/ holds experiment evidence. New scripts there are tracked; everything else stays local.
+# The before-*/ snapshots and the quality/ and lexicon/ code copies are already tracked and frozen
+# (tracked files are unaffected by these rules), so nothing new under them is picked up.
+runs/*
+!runs/README.md
+!runs/*.py
+!runs/*.mjs
+!runs/qwen4.jinja
+!runs/quality/
+runs/quality/*
+!runs/quality/*.py
+!runs/quality/*.mjs
+!runs/lexicon/
+runs/lexicon/*
+!runs/lexicon/*.py
+!runs/lexicon/*.mjs
 output/
+models/
 .env*
+.claude/scratch/
+.claude/settings.local.json
 .venv/
 __pycache__/
+.pytest_cache/
 *.gguf
 *.basalt
 *.wav
@@ -11,3 +30,11 @@ __pycache__/
 *.mp4
 *.m4a
 *.flac
+*.ogg
+*.opus
+*.aac
+*.webm
+*.zip
+*.safetensors
+*.bin
+/*.png

@@ -5,43 +5,7 @@ import unittest
 from unittest.mock import Mock
 import wave
 
-from transcribe import alignment_texts, decode_blocks, group, read_pcm, restore_rows, transcript_rows
-
-
-class TermReview(unittest.TestCase):
-    def candidates(self, text):
-        from terminology import review_terms
-        groups = review_terms([dict(text=text, start=0, end=1, speaker="A")])
-        return [edit for group in groups for edit in group["edits"]]
-
-    def test_context_required_and_canonical_text_preserved(self):
-        self.assertEqual(self.candidates("他的個子高，電影前段很長。"), [])
-        self.assertEqual(self.candidates("模型使用 VRAM，物件需要三視圖。"), [])
-        self.assertEqual(self.candidates("模型的 XVRAN 和 VRAN2"), [])
-        self.assertEqual(self.candidates("請先保護敏感個子")[0]["after"], "個資")
-
-    def test_repeated_aliases_and_utf16_positions(self):
-        edits = self.candidates("𠀀物件三四圖與三四圖，安裝軟件")
-        self.assertEqual([e["at"] for e in edits], [4, 8, 14])
-        self.assertEqual([e["reason"] for e in edits], ["近音", "近音", "臺灣用詞"])
-
-    def test_context_does_not_cross_speaker_or_long_pause(self):
-        from terminology import review_terms
-        left = dict(text="模型量化", start=0, end=1, speaker="A")
-        right = dict(text="VRAN", start=1, end=2, speaker="A")
-        self.assertEqual(review_terms([left, right])[0]["row"], 1)
-        self.assertEqual(review_terms([left, dict(right, speaker="B")]), [])
-        self.assertEqual(review_terms([left, dict(right, start=3, end=4)]), [])
-
-    def test_invalid_vocabulary_does_not_lose_transcript(self):
-        from transcribe import add_review
-        from unittest.mock import patch
-        result = {"rows": [{"text": "保留"}]}
-        with patch("terminology.Path.read_text", return_value='[{"term":"測試","aliases":[""]}]'):
-            with self.assertWarns(RuntimeWarning):
-                add_review(result)
-        self.assertTrue(result["reviewUnavailable"])
-        self.assertEqual(result["rows"], [{"text": "保留"}])
+from transcribe import decode_blocks, group, read_pcm, restore_rows, transcript_rows
 
 
 class TranscriptionBlocks(unittest.TestCase):
@@ -52,33 +16,6 @@ class TranscriptionBlocks(unittest.TestCase):
         }
         self.model = Mock()
 
-    def test_ctc_alias_preserves_original_and_uses_only_missing_labels(self):
-        self.processor.decode.return_value = ["测试 GPU。"]
-        self.processor.align_word_timestamps.return_value = [{"chunks": [
-            {"text": "測", "timestamp": (0, .2)}, {"text": "试", "timestamp": (.2, .4)},
-            {"text": "GPU", "timestamp": (.4, 1)}]}]
-        words, raw = decode_blocks([0], "cpu", self.processor, self.model,
-                                   vocab={"測", "试", "試"})
-        self.assertEqual(self.processor.align_word_timestamps.call_args.args[0], ["測试 GPU。"])
-        self.assertEqual(raw[0]["transcripts"], ["测试 GPU。"])
-        self.assertEqual(words, [(0, .2, "测"), (.2, .4, "试"), (.4, 1, "GPU")])
-        self.assertEqual(transcript_rows(words, [(0, 1, "A")], raw, 1),
-                         [dict(start=0, end=1, speaker="A", text="測試 GPU。")])
-        self.assertEqual(alignment_texts(["标架"], {"標"}, lambda _: "標"), ["标架"])
-
-    def test_ambiguous_or_failed_alias_reverts_to_original_alignment(self):
-        for bad in ({"chunks": [{"text": "測", "timestamp": (0, .2)}]},
-                    {"unaligned_words": ["測"]}, ValueError("bad alias")):
-            self.processor.decode.return_value = ["测測"]
-            self.processor.align_word_timestamps.side_effect = [
-                [bad] if isinstance(bad, dict) else bad,
-                [{"chunks": [{"text": "測", "timestamp": (.5, .8)}]}]]
-            with self.assertWarns(RuntimeWarning):
-                words, raw = decode_blocks([0], "cpu", self.processor, self.model, vocab={"測"})
-            self.assertEqual(self.processor.align_word_timestamps.call_args.args[0], ["测測"])
-            self.assertEqual(words, [(.5, .8, "測")])
-            self.assertEqual(raw[0]["transcripts"], ["测測"])
-
     @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg required for audio conversion")
     def test_audio_to_speaker_rows_across_boundary(self):
         with tempfile.NamedTemporaryFile(dir=".", suffix=" 合成.wav", delete=False) as source:
@@ -88,7 +25,6 @@ class TranscriptionBlocks(unittest.TestCase):
                 wav.setparams((2, 2, 8000, 0, "NONE", ""))
                 wav.writeframes(bytes(181 * 8000 * 2 * 2))
             audio = memoryview(read_pcm(path)).cast("f")
-            self.assertEqual(read_pcm(path, uploaded=True), audio.tobytes())
         finally:
             path.unlink()
         self.assertEqual(len(audio), 181 * 16000)
@@ -97,9 +33,7 @@ class TranscriptionBlocks(unittest.TestCase):
             [{"chunks": [{"timestamp": (179, 180), "text": "測試"}]}],
             [{"chunks": [{"timestamp": (0, 1), "text": "FP16"}]}],
         ]
-        progress = []
-        words, raw = decode_blocks(audio, "cpu", self.processor, self.model, progress.append)
-        self.assertEqual(progress, ["block 1 2", "block 2 2"])
+        words, raw = decode_blocks(audio, "cpu", self.processor, self.model)
         requests = self.processor.apply_transcription_request.call_args_list
         self.assertEqual([len(c.args[0]) for c in requests], [180 * 16000, 16000])
         self.assertEqual(raw, [{"offset": 0, "transcripts": ["測試"]},

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoxDigest · 會議工作區</title>
+<link rel="stylesheet" href="/workspace.css">
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="wave" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+  <symbol id="page" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8m-8 4h6"/></symbol>
+  <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.3"/><path d="M2 20v-1a6.4 5 0 0 1 13 0v1M16 5a3 3 0 0 1 0 6m1 3c3 0 5 2 5 5v1"/></symbol>
+  <symbol id="note" viewBox="0 0 24 24"><path d="m3 7 2 2 4-5m3 3h9M3 17l2 2 4-5m3 3h9"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="m12 3 8 3v5q0 6-8 10-8-4-8-10V6zM8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="settings" viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
+</svg>
+<header>
+  <div class="brand"><span><svg><use href="#wave"/></svg></span>VoxDigest</div>
+  <div class="headActions">
+    <button id="new" hidden><svg><use href="#up"/></svg>匯入新錄音</button>
+    <details id="settingsPanel">
+      <summary><i id="light"></i><span id="connection">檢查模型中</span><svg><use href="#settings"/></svg></summary>
+      <div class="popover">
+        <label for="models">本機摘要模型</label>
+        <select id="models"><option value="">尚未連線</option></select>
+        <button id="connect">重新連線</button>
+        <small>僅連線至這台電腦。模型離線時仍可轉錄，連線後可單獨整理重點。</small>
+      </div>
+    </details>
+  </div>
+</header>
+<input hidden id="audio" type="file" accept="audio/*,video/mp4,video/webm,.m4a,.mp3,.wav,.flac,.ogg,.aac,.webm,.mp4">
+<input hidden id="attach" type="file" accept="audio/*,video/*">
+<input hidden id="file" type="file" accept=".json,.txt">
+<main>
+  <section id="empty">
+    <h1>整理會議錄音</h1>
+    <p class="sub">匯入一份錄音，自動產生逐字稿、講者時間軸與會議重點。</p>
+    <div class="shell">
+      <div id="drop">
+        <div class="art" aria-hidden="true">
+          <svg id="signal" viewBox="0 0 740 104" preserveAspectRatio="none"></svg>
+          <span class="sheet"><svg><use href="#wave"/></svg></span>
+        </div>
+        <h2>拖曳音檔到這裡</h2>
+        <p>MP3、M4A、WAV、FLAC、OGG、AAC、MP4、WebM · 最大 2 GiB</p>
+        <button id="choose" class="primary"><svg><use href="#up"/></svg>選擇音檔</button>
+      </div>
+    </div>
+    <div class="alternatives">
+      <button id="load"><svg><use href="#page"/></svg>匯入已有逐字稿</button>
+      <button id="sample">查看範例會議 ↗</button>
+    </div>
+  </section>
+  <section id="work" hidden>
+    <div class="heading">
+      <div><h1 id="title"></h1><p id="meta"></p></div>
+      <div class="buttons">
+        <button id="go" hidden>整理重點</button>
+        <button id="exportText" hidden>匯出文字檔</button>
+        <button class="primary" id="save" hidden>下載紀錄</button>
+      </div>
+    </div>
+    <div id="playback">
+      <button id="sound"><svg><use href="#wave"/></svg>附加錄音回聽</button>
+      <audio hidden id="player" controls preload="metadata"></audio>
+    </div>
+  </section>
+  <ol id="stages" hidden>
+    <li><svg><use href="#wave"/></svg>讀取音檔</li>
+    <li><svg><use href="#page"/></svg>轉錄與時間戳</li>
+    <li><svg><use href="#people"/></svg>分辨講者</li>
+    <li><svg><use href="#note"/></svg>整理重點</li>
+  </ol>
+  <div id="notice" hidden><output id="status" role="status"></output><button id="cancel" hidden>取消處理</button><button id="retry" hidden>重新轉錄</button></div>
+  <div id="results" hidden>
+    <section class="panel">
+      <h2><svg><use href="#page"/></svg>逐字稿<span id="count"></span></h2>
+      <div class="filters"><input id="search" type="search" placeholder="搜尋逐字稿" aria-label="搜尋逐字稿"><select id="speakers" aria-label="依講者篩選"></select></div>
+      <label id="reading" hidden><input id="separate" type="checkbox"> 逐段顯示時間　<span>虛線處講者未辨識</span></label>
+      <details id="original" hidden><summary>核對辨識原文</summary>
+        <small>原文保留模型辨識時的字形，未分講者。「未辨識」片段請搭配錄音確認。</small>
+        <div id="blocks"></div>
+      </details>
+      <div id="rows"></div><p id="none" hidden>沒有符合的段落。</p>
+    </section>
+    <section class="panel">
+      <h2><svg><use href="#note"/></svg>會議重點</h2>
+      <div id="notes"></div>
+    </section>
+  </div>
+  <footer><svg><use href="#shield"/></svg>錄音與逐字稿僅在本機處理，請在關閉頁面前下載紀錄。</footer>
+</main>
+<script src="/ui.js" type="module"></script>
+</body></html>

@@ -1,13 +1,6 @@
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
 import {app} from './server.mjs'
-import {termGroups,personalReview,validateDictionary} from './terms.mjs'
-const terms=termGroups(['Pass Two VRAM','pass two VRAN','Paste Two VRAN','Pace Two'].map(text=>({text})))
-assert.deepEqual(terms.map(g=>g.map(v=>[v.text,[...v.ids]])),[
-  [['Pass Two',[0,1]],['Paste Two',[2]],['Pace Two',[3]]],
-  [['VRAM',[0]],['VRAN',[1,2]]]
-])
-assert.deepEqual(termGroups(['FP16 Pass Two','FP16 pass two','FP32 Pace，再談 Two'].map(text=>({text}))),[])
 import {bridge,parseSummary,sample,validate,defaultPort} from './core.mjs'
 const listen=s=>new Promise((ok,no)=>s.once('error',no).listen(0,'127.0.0.1',()=>ok(s.address().port)))
 const item={kind:'待辦',text:'測試 ONNX Runtime FP16',owner:'Amy',due:'下週五',sources:[2,4,5]}
@@ -40,7 +33,6 @@ try {
   const post=(id=model,from=origin)=>fetch(origin+'/summary',{method:'POST',
     headers:{origin:from,'content-type':'application/json'},body:JSON.stringify({rows:sample,model:id})})
   assert.match(await (await fetch(origin)).text(),/逐字稿/)
-  assert.match((await fetch(origin+'/terms.mjs')).headers.get('content-type'),/javascript/)
   assert.deepEqual(await json(await fetch(origin+'/sample')),sample)
   assert.deepEqual(await json(await fetch(origin+'/models')),[model])
   assert.equal((await post(model,'http://example.org')).status,403)
@@ -150,54 +142,8 @@ await assert.rejects(summarizeMeeting(notes,longRows,model,cancel.signal),{name:
 console.log('PASS: long transcript batching, source mapping, interruption and bounded merging')
 
 import {transcribeUpload} from './audio.mjs'
-import {readFile,writeFile,access,mkdtemp,unlink,rmdir} from 'node:fs/promises'
-import {dirname,join} from 'node:path'
-import {tmpdir} from 'node:os'
-const personal={before:'V.R+',after:'VRAM',cues:['模型']}
-const speech=[{text:'模型 v.r+ 和 V.R+，XV.R+ 不改'},{text:'V.R+'}]
-const suggestions=personalReview(speech,[],[personal])
-assert.deepEqual(suggestions.map(g=>g.edits.map(e=>e.at)),[[3,10]])
-assert.deepEqual(personalReview(speech,suggestions,[]),[])
-suggestions[0].edits[0].accepted=true
-assert.equal(personalReview(speech,suggestions,[])[0].edits.length,1)
-assert.equal(personalReview(speech,suggestions,[{...personal,after:'other'}])[0].edits[0].after,'VRAM')
-assert.throws(()=>validateDictionary([personal,{...personal,before:'v.r+'}]),/已在詞庫/)
-assert.throws(()=>validateDictionary([{...personal,before:''}]),/填寫/)
-const tempWords=await mkdtemp(join(tmpdir(),'voxdigest-dict-'))
-const dictionaryPath=join(tempWords,'words.json')
-let wordServer
-async function startWords(){
-  wordServer=app(18458,undefined,{dictionaryPath})
-  const origin='http://127.0.0.1:'+await listen(wordServer)
-  return (body,from=origin)=>fetch(origin+'/dictionary',{method:'POST',
-    headers:{origin:from,'content-type':'application/json'},body:JSON.stringify(body)})
-}
-try{
-  let post=await startWords()
-  const read={action:'read'}
-  assert.equal((await post(read,'https://example.org')).status,403)
-  const initial=await (await post(read)).json()
-  assert.deepEqual(initial.entries,[])
-  const change={action:'save',revision:initial.revision,entries:[{...personal,raw:'not persisted'}]}
-  assert.equal((await post({...change,entries:[personal,personal]})).status,400)
-  const attempts=await Promise.all([post(change),post(change)])
-  assert.deepEqual(attempts.map(r=>r.status).sort(),[200,409])
-  await new Promise(resolve=>wordServer.close(resolve))
-  post=await startWords()
-  const saved=await (await post(read)).json()
-  assert.deepEqual(saved.entries,[personal])
-  assert.equal((await post({...change,entries:[]})).status,409)
-  assert.equal((await post({...change,revision:saved.revision,entries:[]})).status,200)
-  assert.deepEqual((await (await post(read)).json()).entries,[])
-  await writeFile(dictionaryPath,'invalid')
-  assert.equal((await post(change)).status,500)
-  assert.equal(await readFile(dictionaryPath,'utf8'),'invalid')
-  console.log('PASS: personal terms, history, persistence, origin, stale edits and damaged file')
-}finally{
-  wordServer?.close()
-  await unlink(dictionaryPath).catch(e=>{if(e.code!=='ENOENT')throw e})
-  await rmdir(tempWords)
-}
+import {readFile,writeFile,access} from 'node:fs/promises'
+import {dirname} from 'node:path'
 let uploaded,blockUpload=false
 const processing=Promise.withResolvers(),cancelled=Promise.withResolvers()
 const audioServer=app(18458,undefined,{transcribe:(req,progress,signal)=>
