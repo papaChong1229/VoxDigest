@@ -1,0 +1,12 @@
+{
+  "name": "voxdigest",
+  "private": true,
+  "description": "Runtime needs only Node 22; the dev dependency is for browser tests.",
+  "scripts": {
+    "test": "node --test --test-timeout=30000 tests/*.test.mjs",
+    "test:browser": "node --test --test-timeout=120000 tests/browser/*.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}
