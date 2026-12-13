@@ -27,8 +27,11 @@ function scenario(name, fn, {stack: stackOptions, viewport} = {}) {
         assert.ok(url.startsWith(stack.origin + '/') || url.startsWith('blob:' + stack.origin + '/'), 'non-local request ' + url)
       }
     } finally {
-      await session?.close()
-      await stack.close()
+      try {
+        await session?.close()
+      } finally {
+        await stack.close()
+      }
     }
   })
 }
@@ -72,6 +75,24 @@ describe('browser UI (Firefox) against the real server with a fake transcriber a
   })
 
   after(() => browser?.close())
+
+  // Positive control for the CSP check every scenario relies on: a blocked outbound fetch must be recorded.
+  test('the CSP violation recorder sees a blocked outbound fetch', async () => {
+    const stack = await startStack()
+    let session
+    try {
+      session = await openSession(browser, stack)
+      await session.page.evaluate(() => fetch('http://192.0.2.1/').catch(() => {}))
+      await session.page.evaluate(() => 0)
+      assert.equal(session.violations.length, 1, 'violations: ' + JSON.stringify(session.violations))
+    } finally {
+      try {
+        await session?.close()
+      } finally {
+        await stack.close()
+      }
+    }
+  })
 
   scenario('upload through the file chooser shows the transcript and writes the meeting notes without clicking 整理重點', async ({stack, session, page}) => {
     await upload(page)
