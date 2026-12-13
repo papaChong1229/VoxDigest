@@ -3,7 +3,7 @@
 Date: 2026-12-13
 Workflow Mode: plan
 Tier: 1
-Status: approved
+Status: done
 Last reviewed: 2026-12-13
 
 ---
@@ -41,7 +41,7 @@ Completed:
 - 2026-12-13：B-9、B-10 測試加上（58 項全過；review 指出收完內容後那道 409 沒測到，補一條，拿掉它會紅）；正對照：拿掉 /summary 兩處 busy 409 → B-9 紅；拿掉 audio.mjs finally 刪檔 → 含 B-10 三條紅；還原後全綠。architecture、BACKLOG、verify.json 已更新。
 
 Next:
-- Gate 4 review 已做（SHOULD 已補測試，NIT 已處理）並 commit；合併 main 並 push 前先問使用者；合併後計畫搬 docs/archive/、CLAUDE.md 現況與 docs/README.md 一併更新。
+- none。2026-12-13 使用者同意合併，已併入 main 並 push；計畫搬到 docs/archive/。
 
 Blockers:
 - none。使用者自己會用 /deletes 核准刪除 runs/uv-cache（3.5 GB 套件快取），不要另外刪。

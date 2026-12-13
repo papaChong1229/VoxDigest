@@ -109,6 +109,7 @@ describe('summary HTTP server against a fake OpenAI-compatible model', () => {
       headers: {origin, 'content-type': 'application/json'}, body: JSON.stringify({rows: sample, model})})
     await within(started.promise, 5000, 'first summary reaches the model')
     const firstDone = assert.rejects(first, {name: 'AbortError'})
+    firstDone.catch(() => {})
     try {
       const before = calls
       const second = await post()
@@ -123,10 +124,12 @@ describe('summary HTTP server against a fake OpenAI-compatible model', () => {
 
   test('a summary whose body was still arriving when another one started gets 409 without reaching the model', async () => {
     // The second request passes the early busy check while busy is false, then the first one takes the slot.
+    // Relies on server.mjs running synchronously from the request to the early check (no await before it).
     const body = JSON.stringify({rows: sample, model})
     const {port} = new URL(origin)
     const entered = new Promise(resolve => server.once('request', resolve))
     const reply = Promise.withResolvers()
+    reply.promise.catch(() => {})
     const late = request({host: '127.0.0.1', port, path: '/summary', method: 'POST',
       headers: {origin, 'content-type': 'application/json'}}, res => {
       let text = ''
@@ -140,6 +143,7 @@ describe('summary HTTP server against a fake OpenAI-compatible model', () => {
     const first = fetch(origin + '/summary', {method: 'POST', signal: client.signal,
       headers: {origin, 'content-type': 'application/json'}, body})
     const firstDone = assert.rejects(first, {name: 'AbortError'})
+    firstDone.catch(() => {})
     try {
       await within(started.promise, 5000, 'first summary reaches the model')
       const before = calls
