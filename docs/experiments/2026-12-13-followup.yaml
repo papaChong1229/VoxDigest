@@ -1,0 +1,20 @@
+id: 2026-12-13-followup
+parent: 2026-12-13-summary
+question: Which passing pack can be retained for local use with mixed technical decisions and corrections?
+hypothesis: A pack passing the smoke case will retain correct owners and negations on independent examples.
+scope: Local retention only. No general performance or automatic default claim.
+protected: [core.mjs, bench.mjs, runs/qwen4.jinja, runs/heldout.mjs]
+mutable: [runs/]
+baseline_and_rollback: keep existing Strata workflow unchanged
+candidates: all variants passing the four original facts and source checks
+command: rtk proxy node runs/candidate.mjs PACK heldout
+environment: Windows RTX 5090, llama.cpp b12977, context 8192, one slot, seed 42, reasoning off
+golden:
+  - Mira owns the Redis report due on Thursday, Redis migration deferred, cache cleanup unassigned
+  - REST remains, gRPC is undecided, no invented work assigned to Leo
+  - Dana owns the FP32 validation task, no deadline, no switch to BF16
+primary: Number of cases satisfying all facts and supporting source IDs, maximize
+secondary: [traditional Chinese, bytes on disk, total milliseconds]
+quality: Blind reviewer sees shuffled results without pack names, same fixture and chat template, no prompt tuning.
+accept: Require all three cases and no invented commitments. Prefer complete Traditional Chinese then smaller verified pack. Retain no experimental pack if none qualify.
+budget: One run per fixture per passing pack. 300 seconds each. No retry. Preserve errors as failures.

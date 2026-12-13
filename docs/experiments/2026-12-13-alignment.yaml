@@ -1,0 +1,22 @@
+id: 2026-12-13-alignment
+tier: 2
+review_ui: Group recurrent English word bigrams with similar first words and near-identical acronym spellings in browser only. Never assign a winner or change rows, summaries or exports. Test positive, negative, source links and reloaded JSON. Baseline UI files copied to runs/quality. This exploratory aid has no accuracy claim.
+question: Can missing CTC glyphs receive timing without changing speech text? Does beam search improve text?
+design: Reuse identical decoded text, audio logits and diarization for baseline vs missing-only Traditional glyph aliases. Separately compare greedy against beam 4 on the same inputs.
+protected: [score.mjs, runs/*-map.json, runs/*-ref.json, runs/ref.json, runs/*-verified.json, data/gui-check/]
+mutable: [transcribe.py, test_transcribe.py, runs/quality/, README.md]
+golden: cv, mixed, meeting, dialogue (fixed public labels). Private 1211 and 1113 are unlabelled diagnostics only.
+primary: Pooled alphanumeric characters in unknown speaker rows on public clips, lower.
+guardrails: Same raw and nonspace display, ordered bounded rows, no clip loses correct mapped reference midpoints or worsens CER. Report mapping limitations. No claim about unlabelled speaker accuracy.
+secondary: Greedy vs beam 4 macro CER over the four public clips. Only consider adoption if at least 5 percent relative reduction and no clip regresses, with working timestamps.
+environment: Windows RTX 5090, project .venv, Cohere 2 e317dfd3fbb332e2478a9d8f6672a5a73731ce6b bf16 zh verbatim, cached Community-1
+command: rtk proxy .venv\Scripts\python.exe -B runs/quality/check.py
+rollback: runs/quality/before.py unmodified baseline. Keep greedy when uncertain.
+budget: One paired pass per clip, 15 minutes. Preserve logs for failed runs and retry once on operational failure. No tuning on scores.
+proofreading_screen:
+  hypothesis: A frozen local text model can identify short contextual homophones without rewriting sentences.
+  command: rtk proxy node runs/quality/proof.mjs
+  protected: Same public clips, base rows, reference and score code. No examples, no private documents, no training. Development screen only, since samples have already been inspected.
+  mutable: runs/quality/proof.mjs and new outputs
+  primary: Equal-weight mean CER for four clips, decrease by at least 5 percent relative and no individual regression to warrant further validation. No automatic replacement from this screen.
+  conditions: Qwen4 KLX-IQ1_S b12977 localhost 18458 temperature 0, one request per clip, 5 min, no retries, keep failures.

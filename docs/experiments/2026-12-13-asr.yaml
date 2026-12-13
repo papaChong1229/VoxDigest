@@ -1,0 +1,15 @@
+id: 2026-12-13-asr
+question: Can timestamped rows retain decoded content and provide readable Traditional Chinese?
+hypothesis: Reconstruct original spans before OpenCC s2tw to retain all source characters.
+decision: Use reconstruction only when ordered anchors match and ambiguity remains visible.
+protected: [runs/cv.wav, runs/ref.json, runs/with-speakers-before.json, score.mjs]
+mutable: [transcribe.py, test_transcribe.py, requirements.txt, runs/]
+golden: Common Voice 25 zh-TW test 0-9, 46.428 s
+primary: missing non-whitespace source characters before conversion, minimize to zero
+secondary: [strict CER, midpointAccuracy, memory, duration]
+accept: Preserve normalized source text before conversion and retain raw unchanged, reject incompatible anchors.
+quality: Fixed recording and weights. Score speakers separately with one-to-one labels. No natural meeting claim.
+baseline_and_rollback: runs/before-goal/transcribe.py and runs/with-speakers-before.json
+command: rtk proxy .venv\Scripts\python.exe -B transcribe.py runs/cv.wav runs/cv-final.json
+environment: Windows RTX 5090, torch 2.14.1+cu130, transformers 5.27.1, pyannote.audio 4.2.0, OpenCC 1.4.2
+budget: One run per code revision, keep failed outputs, stop after 10 minutes per short clip.

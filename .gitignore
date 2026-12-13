@@ -1,0 +1,13 @@
+data/
+runs/
+output/
+.env*
+.venv/
+__pycache__/
+*.gguf
+*.basalt
+*.wav
+*.mp3
+*.mp4
+*.m4a
+*.flac

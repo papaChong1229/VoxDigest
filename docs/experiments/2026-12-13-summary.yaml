@@ -1,0 +1,16 @@
+id: 2026-12-13-summary
+question: Can low-bit Qwen4 retain accurate mixed-language decisions?
+hypothesis: KLX-IQ1_S retains negation, owner and corrected deadline.
+scope: new feasibility screen only, never adopt based on this one case
+protected: [core.mjs, bench.mjs]
+mutable: [runs/]
+baseline_and_rollback: Q5_K_XL with same llama.cpp build and context
+candidates: [Q4_K_XL, KLX-IQ1_S, UD-Q4_K_M]
+command: rtk proxy node bench.mjs 8080 MODEL_ID "engine-version pack-hash GPU context settings"
+environment: Windows RTX5090 32GB RAM64GB, record actual runtime per run
+golden: [defer TensorRT, Amy ONNX Runtime FP16 Friday, INT8 undecided, dataset owner null]
+primary: manual count of correct facts with supporting sources out of 4, maximize
+secondary: [ms, token usage, peak VRAM from external monitor]
+accept: all four correct and no invented commitments to advance to blinded testing
+quality: same template and sample hash, fixed settings, compare different engines separately
+budget: one run per pack, 300 seconds, no retries, failures stay in runs and count as incomplete

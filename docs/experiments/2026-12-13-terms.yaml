@@ -1,0 +1,15 @@
+id: 2026-12-13-terms
+tier: 2
+question: Can local term and pronunciation candidates with context reduce unsupported substitutions?
+hypothesis: Explicit aliases or same pinyin plus relevant adjacent character grams can surface reviewable technical terms while avoiding unrelated speech.
+decision: Suggestions only, explicit per-occurrence selection before summary regeneration. Preserve raw text, time, speakers, source indices and back out to original. No saved automatic learning.
+protected: [score.mjs, runs/quality/*json, runs/ref.json, runs/*-ref.json, data/gui-check/*aligned.json, original ZIP]
+mutable: [terminology.py, glossary.json, transcribe.py, ui.js, index.html, requirements.txt, test_transcribe.py, runs/lexicon/, README.md]
+golden: Hand-authored paired technical and confusable contexts, four existing public clips for regression. 1211 and 1113 development, unseen 1127 last segment for operational verification only. DOCX excluded.
+primary: False suggestions on negative controls, minimize to zero. Compare context enabled vs off. Require positive recall at least 80 percent.
+secondary: Per-clip CER for unchanged, global OpenCC s2twp, and simulated acceptance. Check raw text and source identity, no auto replace. No general accuracy claim.
+quality: Fixed candidates before evaluation, no private CER or inference of truth from model notes. Record failed samples.
+environment: Windows project .venv, OpenCC 1.4.2, pypinyin 0.55.0, previous paired Cohere2, local Qwen4 KLX-IQ1_S
+command: rtk proxy .venv\Scripts\python.exe -B runs/lexicon/check.py then rtk proxy node runs/lexicon/score.mjs
+budget: One local pass per condition, one real browser run per integration sample. Retry once for operational failures. Keep outputs.
+rollback: runs/lexicon/ snapshots of existing code, no Git. Disable suggestions by removing vocabulary entries.
