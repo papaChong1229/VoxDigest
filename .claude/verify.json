@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "note": "Run from the repo root. GPU/model steps are manual: they load ~19 GB onto the RTX 5090 and take the 8765/18458 ports.",
+  "steps": [
+    {
+      "name": "node",
+      "kind": "test",
+      "tier": "commit",
+      "paths": [
+        "*.mjs",
+        "tests/*.test.mjs"
+      ],
+      "exclude_paths": [
+        "start-qwen.mjs",
+        "start.mjs",
+        "bench.mjs",
+        "asr-score.mjs"
+      ],
+      "command": "\"C:/Program Files/nodejs/node.exe\" --test tests/*.test.mjs",
+      "targets": [
+        "tests"
+      ],
+      "expect": "# tests 61, # fail 0",
+      "seconds": 2,
+      "auto": true,
+      "note": "List the files with the glob; passing the tests/ directory is refused by the local delete guard."
+    },
+    {
+      "name": "python",
+      "kind": "test",
+      "tier": "commit",
+      "paths": [
+        "*.py",
+        "glossary.json",
+        "tests/*.py",
+        "pytest.ini",
+        "requirements*.txt"
+      ],
+      "command": "C:/self_projects/VoxDigest/.venv/Scripts/python.exe -m pytest",
+      "targets": [
+        "tests/test_transcribe.py"
+      ],
+      "expect": "18 passed",
+      "seconds": 4,
+      "auto": true
+    },
+    {
+      "name": "launcher-smoke",
+      "kind": "test",
+      "tier": "full",
+      "paths": [
+        "start-qwen.mjs",
+        "start-qwen.bat",
+        "server.mjs",
+        "core.mjs",
+        "meeting.mjs",
+        "ui.js",
+        "index.html",
+        "workspace.css"
+      ],
+      "command": "node start-qwen.mjs",
+      "expect": "console prints 'VoxDigest http://127.0.0.1:8765'; GET /models lists Qwen4-35B-A3B-KLX-IQ1_S; POST /summary with /sample returns items",
+      "seconds": 60,
+      "auto": false,
+      "manual_reason": "Loads the 19 GB Qwen4 model on the GPU and holds ports 8765/18458; ask the user first. Steps in .claude/skills/verify/SKILL.md."
+    },
+    {
+      "name": "transcribe-real",
+      "kind": "test",
+      "tier": "full",
+      "paths": [
+        "transcribe.py",
+        "audio.mjs",
+        "terminology.py"
+      ],
+      "command": "C:/self_projects/VoxDigest/.venv/Scripts/python.exe -X utf8 -B transcribe.py data/gui-check/20261127-holdout.mp3 <new output path>.json",
+      "expect": "JSON with rows and raw; rows non-empty",
+      "seconds": 120,
+      "auto": false,
+      "manual_reason": "Runs Cohere 2 + Community-1 on the GPU with a private recording; ask the user first and write to a new output path."
+    }
+  ]
+}

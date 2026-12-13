@@ -1,5 +1,7 @@
 # VoxDigest on Windows
 
+Project rules, layout and test commands are in CLAUDE.md; read it first.
+
 - If exec_command fails before running the command with CreateProcessAsUserW error 5 for the WindowsApps pwsh.exe, retry with shell set to cmd.exe and login set to false. Keep the rtk prefix. Use cmd syntax for the outer command.
 - For PowerShell syntax run the following through that cmd.exe shell, replacing the read-only test with the intended command. Keep PowerShell commands inside the quoted argument.
 
