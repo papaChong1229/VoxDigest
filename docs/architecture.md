@@ -24,12 +24,12 @@ VoxDigest 是單機的會議整理工具：瀏覽器上傳一份錄音，本機�
 | 規則 | 因為 | 測試實際驗到的 |
 |---|---|---|
 | 帶外部 `Origin` 的請求一律 403；只聽 127.0.0.1；頁面不連外 | 逐字稿與錄音不能被其他網頁讀走或送出 | 三個 HTTP 測試檔驗外部 Origin 被拒；`tests/browser/ui.test.mjs` 驗頁面所有請求都到本機、沒有被 CSP 擋下的外連嘗試。錯誤 Host 沒有測試 |
-| 同時只處理一份音檔（第二份 409）；使用者斷線就取消上游請求 | 單張 GPU，避免排隊與殘留運算 | `tests/audio-upload.test.mjs` 驗上傳 409 與取消；`tests/summary-server.test.mjs` 驗摘要取消後上游連線關閉、服務仍可用。摘要的 409 沒有測試（B-9） |
+| 同時只處理一份音檔（第二份 409）；使用者斷線就取消上游請求 | 單張 GPU，避免排隊與殘留運算 | `tests/audio-upload.test.mjs` 驗上傳 409 與取消；`tests/summary-server.test.mjs` 驗摘要 409（第二份不送到模型，含內容還在傳時另一份已開始的情況；收內容前那道檢查只是捷徑，拿掉不算錯）與取消後上游連線關閉、服務仍可用 |
 | 摘要每項的來源必須是 1..n 的段落編號；回應模型名稱須一致、不可截斷 | 摘要要能點回原文核對，不能靜默換模型 | `tests/summary-server.test.mjs`、`tests/summary-retry.test.mjs` |
 | 長稿分批時來源編號換算回原始段落；單段過長直接報錯 | 合併後的引用仍要指向原文 | `tests/meeting-batching.test.mjs` |
 | 無法定位的字標「未辨識」，不硬派給相鄰講者；`raw` 保留原字 | 寧可讓使用者回聽，也不要編出錯的講者 | `tests/test_transcribe.py`（SpeakerAlignment、TranscriptionBlocks） |
 | 術語建議只產生候選，已採用的校正保留 | 自動替換會悄悄改掉正確內容 | `tests/test_transcribe.py`（TermReview）、`tests/terms.test.mjs`、`tests/browser/ui.test.mjs`（勾選後套用並更新逐字稿） |
 | 詞庫同時儲存只成功一個；過期 revision 409；損壞的檔案不覆寫 | 不讓分頁互蓋或把使用者的詞庫清空 | `tests/personal-dictionary.test.mjs` |
-| 上傳暫存檔處理完要刪除 | 錄音是私人資料 | `tests/audio-upload.test.mjs` 驗成功與取消兩條；轉錄失敗那條沒有測試（B-10） |
+| 上傳暫存檔處理完要刪除 | 錄音是私人資料 | `tests/audio-upload.test.mjs` 驗成功、取消、轉錄失敗三條 |
 
 瀏覽器介面由 `tests/browser/ui.test.mjs` 在 Firefox 裡實際操作：上傳、自動摘要、來源跳轉、下載與再匯入、TXT、摘要失敗、個人詞庫、窄螢幕版面、只連本機。沒有自動測試的部分：`start-qwen.mjs` 啟動流程、真實模型的轉錄與摘要品質。這些靠手動驗證，見 [runbook.md](runbook.md) 與 [BACKLOG](plans/BACKLOG.md)。

@@ -9,6 +9,7 @@
 | [plans/BACKLOG.md](plans/BACKLOG.md) | 想知道還有什麼沒做、下一步做什麼；做完的在 [plans/BACKLOG-archive.md](plans/BACKLOG-archive.md) |
 | [plans/](plans/) | 進行中的工作計畫，交棒狀態寫在各計畫的 Current Handoff State |
 | [archive/2026-12-13-reorganize-docs-tests.md](archive/2026-12-13-reorganize-docs-tests.md) | 2026-12-13 整理 codex 遺留文件、測試與 runs/ 的計畫與決定（已完成） |
+| [archive/2026-12-13-server-busy-cleanup-tests.md](archive/2026-12-13-server-busy-cleanup-tests.md) | 2026-12-13 補摘要忙碌 409 與轉錄失敗清暫存的伺服器測試（B-9、B-10，已完成） |
 | [experiments/README.md](experiments/README.md) | 要引用某個實驗結論、或開新實驗前，先看已經測過什麼 |
 | [experiments/2026-12-13-codex-log.md](experiments/2026-12-13-codex-log.md) | 要查某個結論的完整測試條件與數字（codex 開發期間的原始紀錄，只讀） |
 | [archive/](archive/) | 已完成的計畫，與 codex 開發期間的歷程紀錄 |
