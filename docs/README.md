@@ -6,7 +6,7 @@
 |---|---|
 | [architecture.md](architecture.md) | 要改程式前：各模組怎麼串、資料怎麼流、哪些規則由哪條測試擋 |
 | [runbook.md](runbook.md) | 重建環境、啟動失敗、換用其他本機摘要服務、跑測試或模型評估 |
-| [plans/BACKLOG.md](plans/BACKLOG.md) | 想知道還有什麼沒做、下一步做什麼 |
+| [plans/BACKLOG.md](plans/BACKLOG.md) | 想知道還有什麼沒做、下一步做什麼；做完的在 [plans/BACKLOG-archive.md](plans/BACKLOG-archive.md) |
 | [plans/](plans/) | 進行中的工作計畫，交棒狀態寫在各計畫的 Current Handoff State |
 | [archive/2026-12-13-reorganize-docs-tests.md](archive/2026-12-13-reorganize-docs-tests.md) | 2026-12-13 整理 codex 遺留文件、測試與 runs/ 的計畫與決定（已完成） |
 | [experiments/README.md](experiments/README.md) | 要引用某個實驗結論、或開新實驗前，先看已經測過什麼 |

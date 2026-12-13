@@ -1,10 +1,9 @@
 # BACKLOG
 
-只放還沒做完的事。id 只增不重用；做完或作廢的條目改狀態。
+只放還沒做完的事。id 只增不重用；做完或作廢的條目整條搬到 [BACKLOG-archive.md](BACKLOG-archive.md)。
 
 | id | 狀態 | 線 | 事項 | 排在哪 / 觸發條件 | 出處 |
 |---|---|---|---|---|---|
-| B-1 | done | 測試 | 瀏覽器端沒有自動測試：用 Playwright 走「選音檔 → 逐字稿 → 摘要 → 下載 → 再匯入」，轉錄與模型用替身，含 390 px 窄螢幕 | 2026-12-13 完成：tests/browser/ui.test.mjs | 2026-12-13-reorganize-docs-tests |
 | B-2 | open | 測試 | `start-qwen.mjs` 啟動流程（模型就緒才開 8765、埠被占用、Ctrl+C 一起停）沒有自動測試 | 改到 start-qwen.mjs 時一起補 | 2026-12-13-reorganize-docs-tests |
 | B-3 | open | 轉錄 | `--nano` 模式沒在 RTX 5090 驗證過 | 要用 nano 前 | runbook「轉錄環境與命令列測試」 |
 | B-4 | open | 轉錄 | 每 180 秒硬切可能切斷詞；重疊語音與短插話容易分錯講者 | 要改善講者正確率時；需有標註資料才量得出來 | codex-log「完整 ASR 驗證」 |
