@@ -11,7 +11,8 @@
 | [plans/2026-12-13-reorganize-docs-tests.md](plans/2026-12-13-reorganize-docs-tests.md) | 這次整理 codex 遺留文件、測試與 runs/ 的計畫與決定 |
 | [experiments/README.md](experiments/README.md) | 要引用某個實驗結論、或開新實驗前，先看已經測過什麼 |
 | [experiments/2026-12-13-codex-log.md](experiments/2026-12-13-codex-log.md) | 要查某個結論的完整測試條件與數字（codex 開發期間的原始紀錄，只讀） |
-| [archive/](archive/) | 已完成的計畫 |
+| [archive/](archive/) | 已完成的計畫，與 codex 開發期間的歷程紀錄 |
+| [plan.md](plan.md) | 不用讀：舊路徑的轉址頁，留著讓實驗帳本的引用找得到 |
 | [../runs/README.md](../runs/README.md) | 要找實驗證據檔、重跑舊實驗 |
 
 ## 代號反查
