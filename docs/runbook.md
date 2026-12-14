@@ -1,6 +1,6 @@
 # VoxDigest 安裝、維護與驗證
 
-[回到日常使用指南](../README.md) · [文件入口](README.md) · [實驗索引](experiments/README.md)
+[回到專案首頁](../README.md) · [文件入口](README.md) · [實驗索引](experiments/README.md)
 
 以下供重建環境、排查問題或更換模型時使用。命令從專案根目錄執行，沿用本機的 rtk。已配置好的電腦直接執行 [start-qwen.bat](../start-qwen.bat)。
 

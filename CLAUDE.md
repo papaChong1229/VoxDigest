@@ -28,7 +28,7 @@
 - Python 只用專案 `.venv`（Python 3.12，uv 管理）：`uv pip install --python .venv/Scripts/python.exe ...`，不裝進全域。開發工具記在 `requirements-dev.txt`。
 - 執行期不用框架、不需要 npm install：Node 22 內建功能即可，因為使用者只需雙擊 `start-qwen.bat`。npm 只裝測試用的 Playwright（devDependency）。
 - 瀏覽器測試只用 Firefox，不用 Chromium，因為全新的 Chromium 設定檔會探測 Windows 密碼、累積登入失敗而鎖帳號。
-- 給使用者的文件（根目錄 `README.md`）寫操作，不寫實作；開發細節放 `docs/`。
+- 根目錄 `README.md` 是開源專案首頁：簡介、需求、安裝、使用、專案結構、測試指令；模組細節與實驗數字放 `docs/`，README 只連過去。
 
 ## 測試
 

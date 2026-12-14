@@ -1,6 +1,6 @@
 # VoxDigest 文件入口
 
-每份文件一行，寫「什麼時候讀」。給使用者的操作說明在根目錄 [README.md](../README.md)；給 agent 的規則在 [CLAUDE.md](../CLAUDE.md)。
+每份文件一行，寫「什麼時候讀」。專案首頁（簡介、安裝、使用、專案結構）在根目錄 [README.md](../README.md)；給 agent 的規則在 [CLAUDE.md](../CLAUDE.md)。
 
 | 文件 | 什麼時候讀 |
 |---|---|
