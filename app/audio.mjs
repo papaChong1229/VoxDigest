@@ -7,7 +7,7 @@ import {createInterface} from 'node:readline'
 import {validate} from './core.mjs'
 
 export const audioLimit=2*1024**3
-const python=fileURLToPath(new URL('./.venv/Scripts/python.exe',import.meta.url))
+const python=fileURLToPath(new URL('../.venv/Scripts/python.exe',import.meta.url))
 const script=fileURLToPath(new URL('./transcribe.py',import.meta.url))
 
 function recognize(input,output,progress,signal){

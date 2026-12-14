@@ -9,7 +9,7 @@ import {bridge,sample,defaultPort} from './core.mjs'
 import {meetingInstruction,summarizeMeeting} from './meeting.mjs'
 import {audioLimit,transcribeUpload} from './audio.mjs'
 
-const personalPath=fileURLToPath(new URL('./data/personal-glossary.json',import.meta.url))
+const personalPath=fileURLToPath(new URL('../data/personal-glossary.json',import.meta.url))
 function dictionary(path,request,send){
   // No await between comparing revisions and replacing the file in this local server.
   let current={revision:'empty',entries:[]}

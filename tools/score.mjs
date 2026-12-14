@@ -1,4 +1,4 @@
-import {validate} from './core.mjs'
+import {validate} from '../app/core.mjs'
 const chars=rows=>Array.from(rows.map(r=>r.text).join('').normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,''))
 export function score(reference,hypothesis,mapping){
   const a=chars(validate(reference))

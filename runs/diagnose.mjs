@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs'
-import {bridge,parseSummary} from '../core.mjs'
-import {meetingInstruction} from '../meeting.mjs'
+import {bridge,parseSummary} from '../app/core.mjs'
+import {meetingInstruction} from '../app/meeting.mjs'
 const {rows}=JSON.parse(readFileSync('data/gui-check/20261211-test1.json'))
 let groups=[],batch=[],bytes=2
 for(const row of rows){

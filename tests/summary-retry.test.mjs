@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {describe, test} from 'node:test'
-import {bridge, sample} from '../core.mjs'
+import {bridge, sample} from '../app/core.mjs'
 import {item, model} from './helpers.mjs'
 
 function run(scenario) {

@@ -1,5 +1,5 @@
 import {createRequire} from 'node:module'
-import {app} from '../server.mjs'
+import {app} from '../app/server.mjs'
 import {mkdtemp,readFile,unlink,rmdir} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'

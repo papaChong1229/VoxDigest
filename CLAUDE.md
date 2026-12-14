@@ -13,7 +13,9 @@
 
 ## 結構
 
-- 根目錄：程式本體（`server.mjs`、`core.mjs`、`meeting.mjs`、`audio.mjs`、`terms.mjs`、`ui.js`、`index.html`、`transcribe.py`、`terminology.py`、`glossary.json`）與啟動檔（`start-qwen.bat/.mjs`、`start.bat/.mjs`）。
+- 根目錄：使用者雙擊的 `start-qwen.bat`、`start.bat`，與 README、LICENSE、CLAUDE.md、AGENTS.md、依賴清單、測試設定；程式不放這裡。
+- `app/`：程式本體（`server.mjs`、`core.mjs`、`meeting.mjs`、`audio.mjs`、`terms.mjs`、`ui.js`、`index.html`、`workspace.css`、`transcribe.py`、`terminology.py`、`glossary.json`）與兩個 `.bat` 執行的 `start-qwen.mjs`、`start.mjs`。`.bat` 先切到根目錄，所以 `start-qwen.mjs` 裡 `models/`、`.venv/` 是相對根目錄；`server.mjs`、`audio.mjs` 用 `import.meta.url` 往上一層找 `data/`、`.venv/`。
+- `tools/`：模型評估（`bench.mjs`、`asr-score.mjs`、`score.mjs`），從根目錄執行，`bench.mjs` 寫到 `runs/`。
 - `tests/`：Node 內建測試（`*.test.mjs`）、pytest（`test_transcribe.py`）、瀏覽器測試（`browser/`，Playwright Firefox）。
 - `models/`（不進 git）：`llama.cpp-b12977/` 引擎與 `qwen4-KLX-IQ1_S/` 權重，啟動必需，約 19 GB。
 - `runs/`：實驗證據與重跑腳本，git 只追蹤腳本；見 [runs/README.md](runs/README.md)。
@@ -52,4 +54,5 @@ npm run test:browser                                 # 瀏覽器測試，約 15 
 - 2026-12-13 完成文件、測試、`runs/` 整理（[docs/archive/2026-12-13-reorganize-docs-tests.md](docs/archive/2026-12-13-reorganize-docs-tests.md)）。
 - 2026-12-13 補上瀏覽器端自動測試（B-1）。
 - 2026-12-13 補上摘要忙碌 409 與轉錄失敗清暫存的伺服器測試（B-9、B-10，[docs/archive/2026-12-13-server-busy-cleanup-tests.md](docs/archive/2026-12-13-server-busy-cleanup-tests.md)）。
+- 2026-12-14 README 改成開源專案首頁、加 Apache-2.0 授權；程式搬進 `app/`、評估工具搬進 `tools/`，刪掉 `runs/before-gui`、`runs/before-personal`（B-8）。
 - 沒有進行中的計畫；下一步看 BACKLOG。

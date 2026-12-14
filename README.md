@@ -122,19 +122,22 @@ uv pip install --python .venv/Scripts/python.exe -r requirements.txt --torch-bac
 
 ```
 VoxDigest/
-├── start-qwen.bat / .mjs   預設入口：啟動 llama.cpp + Qwen4，就緒後開網頁
-├── start.bat / .mjs        只啟動網頁，接已在跑的其他本機推論服務
-├── server.mjs              HTTP 伺服器（/transcribe、/summary、/dictionary），擋外部 Origin
-├── audio.mjs               上傳串流寫暫存檔、呼叫 transcribe.py、回傳進度
-├── meeting.mjs             長逐字稿分批整理、合併，換算來源段落編號
-├── core.mjs                呼叫 /v1/chat/completions，檢查模型名稱與截斷
-├── terms.mjs               個人詞庫比對（瀏覽器與伺服器共用）
-├── index.html / ui.js / workspace.css   網頁介面
-├── transcribe.py           轉錄、時間對齊、講者分配
-├── terminology.py          依 glossary.json 產生術語核對建議
-├── glossary.json           內建術語詞庫
-├── bench.mjs               摘要模型評估（合成會議）
-├── asr-score.mjs / score.mjs   轉錄評分（CER、講者中點命中）
+├── start-qwen.bat          預設入口：啟動 llama.cpp + Qwen4，就緒後開網頁（雙擊這個）
+├── start.bat               只啟動網頁，接已在跑的其他本機推論服務
+├── app/                    程式本體
+│   ├── start-qwen.mjs / start.mjs   兩個啟動檔實際執行的程式
+│   ├── server.mjs          HTTP 伺服器（/transcribe、/summary、/dictionary），擋外部 Origin
+│   ├── audio.mjs           上傳串流寫暫存檔、呼叫 transcribe.py、回傳進度
+│   ├── meeting.mjs         長逐字稿分批整理、合併，換算來源段落編號
+│   ├── core.mjs            呼叫 /v1/chat/completions，檢查模型名稱與截斷
+│   ├── terms.mjs           個人詞庫比對（瀏覽器與伺服器共用）
+│   ├── index.html / ui.js / workspace.css   網頁介面
+│   ├── transcribe.py       轉錄、時間對齊、講者分配
+│   ├── terminology.py      依 glossary.json 產生術語核對建議
+│   └── glossary.json       內建術語詞庫
+├── tools/                  模型評估工具（日常使用不需要）
+│   ├── bench.mjs           摘要模型評估（合成會議）
+│   └── asr-score.mjs / score.mjs   轉錄評分（CER、講者中點命中）
 ├── requirements.txt        Python 執行期依賴
 ├── requirements-dev.txt    另加 pytest
 ├── tests/
@@ -146,7 +149,7 @@ VoxDigest/
 │   ├── runbook.md          安裝、維護、換模型服務、評估指令
 │   ├── experiments/        實驗帳本與結論
 │   └── plans/              待辦（BACKLOG）與進行中的計畫
-├── runs/                   實驗腳本（證據資料不進 git）
+├── runs/                   實驗紀錄與重跑腳本（證據資料不進 git）
 ├── models/                 llama.cpp 引擎與 Qwen4 權重（不進 git）
 └── data/                   個人詞庫與私人錄音（不進 git）
 ```

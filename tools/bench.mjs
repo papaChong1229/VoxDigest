@@ -1,4 +1,4 @@
-import {bridge,instruction,sample,defaultPort} from './core.mjs'
+import {bridge,instruction,sample,defaultPort} from '../app/core.mjs'
 import {createHash,randomUUID} from 'node:crypto'
 import {mkdir,writeFile} from 'node:fs/promises'
 const [port=defaultPort,model,runtime]=process.argv.slice(2)

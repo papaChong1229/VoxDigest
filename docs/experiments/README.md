@@ -1,6 +1,6 @@
 # 實驗索引
 
-帳本正本是 [registry.jsonl](registry.jsonl)（一行一筆、只追加，舊路徑不改），各實驗的事前契約是同目錄的 `2026-12-13-*.yaml`，完整條件與數字在 [codex 開發紀錄](2026-12-13-codex-log.md)。證據檔在 `runs/`，見 [runs/README.md](../../runs/README.md)。
+帳本正本是 [registry.jsonl](registry.jsonl)（一行一筆、只追加，舊路徑不改），各實驗的事前契約是同目錄的 `2026-12-13-*.yaml`，完整條件與數字在 [codex 開發紀錄](2026-12-13-codex-log.md)。證據檔在 `runs/`，見 [runs/README.md](../../runs/README.md)。2026-12-14 起程式搬到 `app/`、`tools/`；帳本與紀錄裡寫的根目錄檔名（如 `transcribe.py`、`core.mjs sample`）指的是搬家前的位置，重跑方式見 runs/README。
 
 | 實驗 id | 處置 | 結論 | 細節 |
 |---|---|---|---|
@@ -15,6 +15,6 @@
 | `2026-12-13-followup` | 採用 | 盲評三個新案例四版都過，保留最小的 KLX-IQ1_S 當預設，其他權重已刪 | [紀錄](2026-12-13-codex-log.md#本機摘要與量化驗收) |
 | `2026-12-13-summary` | 未執行（被 summary-screen 取代） | 當時沒有可連的模型 | [紀錄](2026-12-13-codex-log.md#本機摘要與量化驗收) |
 
-共同限制：品質數字只來自四份公開樣本（Common Voice、TaiMECS、AISHELL-4、ASCEND）與手寫案例；私人錄音沒有人工逐字真值，不能算 CER。帳本與契約裡的 `docs/plan.md` 現在是 [2026-12-13-codex-log.md](2026-12-13-codex-log.md)，`runs/b12977`、`runs/qwen-packs/` 現在在 `models/`。
+共同限制：品質數字只來自四份公開樣本（Common Voice、TaiMECS、AISHELL-4、ASCEND）與手寫案例；私人錄音沒有人工逐字真值，不能算 CER。帳本與契約裡的 `docs/plan.md` 現在是 [2026-12-13-codex-log.md](2026-12-13-codex-log.md)，`runs/b12977`、`runs/qwen-packs/` 現在在 `models/`，`glossary.json` 現在是 `app/glossary.json`（2026-12-14 搬家，內容未改）。
 
 新實驗：先寫 `YYYY-MM-DD-<主題>.yaml` 契約，跑完在 registry.jsonl 追加一行，輸出寫進 `runs/` 的新檔，不覆寫舊證據。

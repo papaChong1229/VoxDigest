@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {describe, test} from 'node:test'
-import {sample} from '../core.mjs'
-import {summarizeMeeting} from '../meeting.mjs'
+import {sample} from '../app/core.mjs'
+import {summarizeMeeting} from '../app/meeting.mjs'
 import {item, model} from './helpers.mjs'
 
 const longRows = sample.map(r => ({...r, text: r.text + '測'.repeat(460)}))

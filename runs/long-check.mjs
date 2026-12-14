@@ -1,5 +1,5 @@
-import {bridge} from '../core.mjs'
-import {meetingInstruction,summarizeMeeting} from '../meeting.mjs'
+import {bridge} from '../app/core.mjs'
+import {meetingInstruction,summarizeMeeting} from '../app/meeting.mjs'
 import {readFileSync,writeFileSync} from 'node:fs'
 const q=process.argv[2]
 const model='Qwen4-35B-A3B-'+q

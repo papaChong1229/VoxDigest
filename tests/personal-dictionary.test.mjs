@@ -3,7 +3,7 @@ import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {after, before, describe, test} from 'node:test'
-import {app} from '../server.mjs'
+import {app} from '../app/server.mjs'
 import {listen} from './helpers.mjs'
 
 const personal = {before: 'V.R+', after: 'VRAM', cues: ['模型']}

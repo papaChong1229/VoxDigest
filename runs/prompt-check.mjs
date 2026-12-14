@@ -1,5 +1,5 @@
-import {bridge,sample,instruction} from '../core.mjs'
-import {meetingInstruction,summarizeMeeting} from '../meeting.mjs'
+import {bridge,sample,instruction} from '../app/core.mjs'
+import {meetingInstruction,summarizeMeeting} from '../app/meeting.mjs'
 import {readFileSync,writeFileSync} from 'node:fs'
 const model='Qwen4-35B-A3B-KLX-IQ1_S'
 const cases={sample,correction:JSON.parse(readFileSync('runs/KLX-IQ1_S-correction.json')).rows,meeting:JSON.parse(readFileSync('runs/meeting-verified.json')).rows}

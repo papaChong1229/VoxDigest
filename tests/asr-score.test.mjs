@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {describe, test} from 'node:test'
-import {score} from '../score.mjs'
+import {score} from '../tools/score.mjs'
 
 const ref = [{start: 0, end: 1, text: '測試AB', speaker: '林'}]
 

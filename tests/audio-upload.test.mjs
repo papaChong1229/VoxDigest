@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import {access, readFile, writeFile} from 'node:fs/promises'
 import {dirname} from 'node:path'
 import {after, before, beforeEach, describe, test} from 'node:test'
-import {sample} from '../core.mjs'
+import {sample} from '../app/core.mjs'
 import {listen, within} from './helpers.mjs'
-import {app} from '../server.mjs'
-import {transcribeUpload} from '../audio.mjs'
+import {app} from '../app/server.mjs'
+import {transcribeUpload} from '../app/audio.mjs'
 
 describe('/transcribe upload', () => {
   let ctx, server, origin

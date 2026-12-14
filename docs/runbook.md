@@ -17,7 +17,7 @@
 
 請保留 `models` 中的引擎與權重，它們不在 git 裡，只複製原始碼無法重建整套服務。要重新下載時，llama.cpp b12977 Windows CUDA 版整個資料夾（含所有 DLL）放到 `models/llama.cpp-b12977/`，權重放到 `models/qwen4-KLX-IQ1_S/`；`runs/` 裡當年的下載腳本仍寫舊位置 `runs/b12977`、`runs/qwen-packs/`，下載後要搬過來。模型版本與來源見[本機摘要與量化驗收](experiments/2026-12-13-codex-log.md#本機摘要與量化驗收)。`runs` 是實驗紀錄與證據，內容說明見 [runs/README.md](../runs/README.md)。
 
-`start-qwen.bat` 會切換到專案目錄，以 `--open` 執行 `start-qwen.mjs`。程式先在 127.0.0.1:18458 載入模型，確認模型名稱後才在 127.0.0.1:8765 提供工作區。載入最多等待 10 分鐘。若顯示埠已占用，先檢查是否已開啟工作區，勿重複啟動。摘要文字與期限經 OpenCC 轉繁體，講者與引用編號保持不變。
+`start-qwen.bat` 會切換到專案目錄，以 `--open` 執行 `app/start-qwen.mjs`。程式先在 127.0.0.1:18458 載入模型，確認模型名稱後才在 127.0.0.1:8765 提供工作區。載入最多等待 10 分鐘。若顯示埠已占用，先檢查是否已開啟工作區，勿重複啟動。摘要文字與期限經 OpenCC 轉繁體，講者與引用編號保持不變。
 
 ## 轉錄環境與命令列測試
 
@@ -27,7 +27,7 @@
 uv venv --python 3.12 .venv
 uv pip install --python .venv/Scripts/python.exe -r requirements-dev.txt --torch-backend=auto
 .venv/Scripts/python.exe -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_arch_list())"
-.venv/Scripts/python.exe -X utf8 -B transcribe.py data/meeting.m4a data/meeting.json
+.venv/Scripts/python.exe -X utf8 -B app/transcribe.py data/meeting.m4a data/meeting.json
 ```
 
 需自行提供 data/ 下錄音。輸出不可覆寫。先跑短音訊，失敗保留原檔。可加 --nano。依 [Cohere 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) 中文模式，先轉錄後做全檔講者分離。每 180 秒硬切有斷詞風險。取時間交集最大的單一講者，不含多人重疊標記或真名辨識。
@@ -40,7 +40,7 @@ uv pip install --python .venv/Scripts/python.exe -r requirements-dev.txt --torch
 
 新轉錄在 CTC 時間對齊時，若缺少原字且詞表有對應繁體字，會暫用該字尋找時間，再還原模型原字並依實際講者區間分配。若對應位置有歧義或無法對齊，會退回原字流程。這項調整不會重新分配已儲存的 JSON，需從音檔重新轉錄才會套用。測試數字見[辨識品質實驗](experiments/2026-12-13-codex-log.md#辨識品質實驗)。
 
-內建詞庫在 [glossary.json](../glossary.json)。每項填入標準用詞 term、可選的常見誤聽 aliases 和一組附近應出現的 context 提示詞。中文比對使用 pypinyin 忽略聲調，三字以上可有一處平翹舌差異。提示詞從前後各 48 字取得，最多延伸到同講者、間隔一秒以內的相鄰段落。只處理段落內完整的詞，跨段斷詞可能漏掉。內建詞庫修改會在下次轉錄生效，勾選不會自動寫回詞庫。
+內建詞庫在 [app/glossary.json](../app/glossary.json)。每項填入標準用詞 term、可選的常見誤聽 aliases 和一組附近應出現的 context 提示詞。中文比對使用 pypinyin 忽略聲調，三字以上可有一處平翹舌差異。提示詞從前後各 48 字取得，最多延伸到同講者、間隔一秒以內的相鄰段落。只處理段落內完整的詞，跨段斷詞可能漏掉。內建詞庫修改會在下次轉錄生效，勾選不會自動寫回詞庫。
 
 OpenCC s2tw 用來保留臺灣繁體字形。s2twp 額外的地域用語轉換限於詞庫內的核對建議，避免把「三視圖」改成「三檢視」。測試紀錄見[術語校正實驗](experiments/2026-12-13-codex-log.md#術語校正實驗)。
 
@@ -51,7 +51,7 @@ OpenCC s2tw 用來保留臺灣繁體字形。s2twp 額外的地域用語轉換�
 雙擊 start.bat 或在專案目錄執行下列命令，瀏覽 http://127.0.0.1:8765 。最後的 18457 為推論服務埠，可替換。
 
 ```powershell
-rtk proxy node start.mjs 18457
+rtk proxy node app/start.mjs 18457
 ```
 
 頁面自動連線，如有多個模型請在右上角選擇。使用無需驗證的本機 /v1/models 與 /v1/chat/completions。服務必須傳回相同 model 和 stop。只連 127.0.0.1，禁止重新導向。請確認該服務本身不轉送雲端或保存敏感紀錄。
@@ -68,7 +68,7 @@ rtk proxy node start.mjs 18457
 rtk proxy cmd.exe /d /c %LOCALAPPDATA%\Strata\terminal\current\bin\strata.cmd serve --config %LOCALAPPDATA%\Strata\launch\sq-20-64k.json --host 127.0.0.1 --port 18457 --offline
 ```
 
-Strata 的 8080 啟動設定不代表實際監聽埠。使用 `rtk proxy node bench.mjs 18457` 確認模型。以下命令只檢查更新，先前在本機遇過 update.lock 寫入及 GitHub 連線問題。
+Strata 的 8080 啟動設定不代表實際監聽埠。使用 `rtk proxy node tools/bench.mjs 18457` 確認模型。以下命令只檢查更新，先前在本機遇過 update.lock 寫入及 GitHub 連線問題。
 
 ```bat
 rtk proxy cmd.exe /d /c "%LOCALAPPDATA%\Strata\terminal\current\bin\strata.cmd" update --check --json
@@ -91,9 +91,9 @@ Node 測試（`tests/*.test.mjs`，Node 內建測試框架）用本機臨時 HTT
 下列是選用的模型評估，需要正在運行的推論服務或自備參考資料。範例使用 Strata 的 18457，預設 Qwen4 入口請改用 18458。
 
 ```powershell
-rtk proxy node bench.mjs 18457
-rtk proxy node bench.mjs 18457 "MODEL_ID" "engine-version pack-hash GPU context settings"
-rtk proxy node asr-score.mjs data/ref.json data/meeting.json data/map.json
+rtk proxy node tools/bench.mjs 18457
+rtk proxy node tools/bench.mjs 18457 "MODEL_ID" "engine-version pack-hash GPU context settings"
+rtk proxy node tools/asr-score.mjs data/ref.json data/meeting.json data/map.json
 ```
 
 bench 第一條列出模型，第二條替換為精確 ID 與執行環境後使用合成案例，輸出至 runs/。評分契約在 docs/experiments/。若服務不回報 token usage 則無該項，GPU 峰值須另量測。bench 保留原評測提示詞；核對頁另有提案及未指派工作判斷規則。

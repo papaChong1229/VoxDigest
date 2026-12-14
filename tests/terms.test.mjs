@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {describe, test} from 'node:test'
-import {termGroups, personalReview, validateDictionary} from '../terms.mjs'
+import {termGroups, personalReview, validateDictionary} from '../app/terms.mjs'
 
 const personal = {before: 'V.R+', after: 'VRAM', cues: ['模型']}
 const speech = [{text: '模型 v.r+ 和 V.R+，XV.R+ 不改'}, {text: 'V.R+'}]

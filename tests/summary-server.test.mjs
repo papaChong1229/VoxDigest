@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import {createServer, request} from 'node:http'
 import {after, before, beforeEach, describe, test} from 'node:test'
-import {app} from '../server.mjs'
-import {bridge, parseSummary, sample, validate, defaultPort} from '../core.mjs'
+import {app} from '../app/server.mjs'
+import {bridge, parseSummary, sample, validate, defaultPort} from '../app/core.mjs'
 import {item, listen, model, within} from './helpers.mjs'
 
 const json = async response => JSON.parse(await response.text())
